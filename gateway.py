@@ -27,8 +27,10 @@ NODE_SYNC_SECONDS = 60                                      # how often to push 
 if not SUPABASE_URL or not SUPABASE_KEY:
     raise SystemExit("Set SUPABASE_URL and SUPABASE_SERVICE_KEY first (see README).")
 
-HEAD = {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY,
-        "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal"}
+HEAD = {"apikey": SUPABASE_KEY, "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=minimal"}
+if SUPABASE_KEY.startswith("eyJ"):  # older-style keys also go in the Authorization header
+    HEAD["Authorization"] = "Bearer " + SUPABASE_KEY
 
 def iso(ts=None):
     return datetime.datetime.fromtimestamp(ts or time.time(), datetime.timezone.utc).isoformat()
