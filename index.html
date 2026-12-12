@@ -1017,11 +1017,25 @@ $('#bf').addEventListener('submit',async e=>{
   try{await db.collection('bulletins').add({text:t,at:Date.now()});$('#b_txt').value=''}catch(err){}
 });
 
+
+const NB_URL='https://vtujxyxlnpomgongkoxr.supabase.co',NB_KEY='sb_publishable_LC4ICrdknBERLwTPh14KhQ_9ZNlK-G4';
+function townFromArea(a){a=String(a||'').toLowerCase().trim();if(!a)return '';
+  let best='',len=0;for(const t of ALL){const names=[shortName(t)];const m=t.match(/\((.*)\)/);if(m)names.push(m[1]);
+    for(const n of names){const k=n.toLowerCase();if((a===k||a.startsWith(k+' ')||a.startsWith(k+','))&&k.length>len){best=t;len=k.length}}}
+  return best}
+async function nodeBookFeed(){
+  const jf=$('#jf');if(jf)jf.innerHTML='<p style="margin:0 0 14px">Your town lights up when you list your node in NodeBook with your town as the area (for example "Sidney, NY").</p><div class="btns"><a class="btn gr" href="https://getnodebook.com/#join">Add my node on NodeBook</a></div>';
+  try{const r=await fetch(NB_URL+'/rest/v1/nodebook_listings?select=owner,long_name,short_name,hw,cx,area,chapter,updated_at',{headers:{apikey:NB_KEY}});
+    if(!r.ok)throw 0;const rows=await r.json();
+    members=rows.map(x=>({_id:x.owner,handle:x.short_name||x.long_name||'',town:townFromArea(x.area),device:x.hw||'',cx:x.cx||'rf',joined:Date.parse(x.updated_at)||0})).filter(m=>m.town);
+    coverage();passport();drawMap();if(selTown)townInfo(selTown);
+  }catch(e){}
+}
 (async()=>{
   const c=window.claude;
   db=c?.use?await c.use('db'):null;
   const user=c?.use?await c.use('user'):null;
-  if(!db)return;
+  if(!db){nodeBookFeed();return}
   try{uid=user?await user.id():null}catch(e){uid=null}
   try{canPost=user?.canEdit?!!(await user.canEdit()):false}catch(e){canPost=false}
   $('#bf').hidden=!canPost;
