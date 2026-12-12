@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tri-County Mesh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE local small business and community club, warm, plain-spoken, practical
+   IDEA a county road map and trailhead sign: towns as stops, hilltops as the places that matter
+   PICTURE wooded Southern Tier ridges over a river valley, a solar node on the near hilltop, signal arcs hopping valley to valley
+   COLOUR white ground, forest #1d4d34 dominant, river blue #2b6cb0 support, signal orange #ff6a2b accent (shared with NodeBook)
+   TYPE Barlow Condensed 800 display + Barlow text
+   LAYOUT laptop: nav, full-bleed scene with title top-left, coverage board by county, services, host-a-node band, request form; phone: stacked in that order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1510);--ink:light-dark(#12241a,#eaf3ec);--soft:light-dark(#4b5e52,#a8bdb0);--line:light-dark(#d8e2db,#23382b);--card:light-dark(#ffffff,#112118);--tint:light-dark(#eef4ef,#0f1d15);--green:#1d4d34;--green2:light-dark(#1d4d34,#7cc49a);--river:light-dark(#2b6cb0,#7fb1ea);--org:#ff6a2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--river)}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:12px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:9px;font:800 24px/1 'Barlow Condensed',sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
+nav a.l{color:var(--ink);text-decoration:none;font-weight:600;padding:8px 2px}
+nav a.l:hover{color:var(--river)}
+h1,h2,h3{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:-.01em}
+.hero{position:relative;background:#1d4d34;color:#fff;overflow:hidden;min-height:clamp(460px,60vw,600px)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .copy{position:relative;max-width:1240px;margin:0 auto;padding:clamp(32px,5vw,64px) max(5vw,16px)}
+.hero h1{font-size:clamp(44px,6.4vw,72px);line-height:1;margin:0 0 14px;max-width:9em;text-wrap:balance}
+.hero p{font-size:18px;max-width:30em;margin:0 0 24px;color:#e2efe6}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;font:700 16px Barlow,sans-serif;border:2px solid transparent;cursor:pointer;text-decoration:none}
+.btn.o{background:var(--org);color:#fff}.btn.o:hover{background:#e95a1c}
+.btn.w{border-color:#fff;color:#fff}
+.btn.gr{background:var(--green);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+h2{font-size:clamp(34px,4vw,48px);line-height:1.02;margin:0 0 10px;text-wrap:balance}
+.lead{color:var(--soft);max-width:42em;margin:0 0 24px;font-size:17px}
+.chhead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{background:var(--green);color:#fff;border-radius:12px;padding:14px}
+.stats b{display:block;font:800 clamp(34px,4.4vw,50px)/1 'Barlow Condensed',sans-serif}
+.stats span{font-size:14px;color:#cfe3d6}
+.cov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.county{border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.county h3{margin:0;padding:12px 16px;font-size:22px;background:var(--tint);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.county h3 span{font:500 14px Barlow,sans-serif;color:var(--soft);white-space:nowrap}
+.town{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 16px;border-top:1px solid var(--line)}
+.dots{display:flex;gap:4px;align-items:center;white-space:nowrap;font-size:14px;font-weight:700;color:var(--green2)}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--green2);display:inline-block}
+.need{color:var(--org);font-size:14px;font-weight:700;white-space:nowrap}
+.note{font-size:14px;color:var(--soft)}
+.tint{background:var(--tint)}
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.svc div{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:6px;align-content:start}
+.svc h3{margin:0;font-size:26px}
+.svc p{margin:0;color:var(--soft)}
+.svc .pr{font-weight:700;color:var(--ink)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.host{background:#1d4d34;color:#fff}
+.host .lead{color:#d5e7db}
+.host ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.panel{background:var(--tint);border-radius:14px;padding:clamp(18px,3vw,26px)}
+.host .panel{background:#173f2a}
+.panel h3{margin:0 0 10px;font-size:26px}
+.kv{list-style:none;margin:0;padding:0;display:grid}
+.kv li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.kv span{color:var(--soft)}
+form.f{display:grid;gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+label{display:grid;gap:5px;font-weight:600;font-size:15px}
+label small{font-weight:400;color:var(--soft);font-size:13px}
+input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px;width:100%}
+.status{font-size:15px;min-height:1.5em;font-weight:600}
+footer{background:#10251a;color:#c9dccf}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+footer b{color:#fff}footer a{color:#ffb38f}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.stamp{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;padding:12px;border:2px dashed var(--line);color:var(--soft);font-size:14px;line-height:1.2}
+.stamp b{display:block;font:800 20px/1 'Barlow Condensed',sans-serif;margin-bottom:4px}
+.stamp.on{border:3px double var(--org);color:var(--org);transform:rotate(-8deg);background:color-mix(in srgb,var(--org) 8%,var(--card))}
+.stamp.on:nth-child(3n){transform:rotate(6deg)}.stamp.on:nth-child(4n){transform:rotate(-3deg)}
+.stamp small{display:block;font-size:13px;color:var(--ink);margin-top:4px;overflow-wrap:anywhere}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.bd{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
+.bd i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.mypass{margin-top:20px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.crier{background:#10251a;color:#eaf3ec}
+.crier .lead{color:#c9dccf}
+.crier form.f{background:#173f2a;border-color:#2c5a40;color:#eaf3ec}
+.crier input,.crier select{background:#10251a;color:#eaf3ec;border-color:#2c5a40}
+.seg{display:flex;gap:10px;flex-wrap:wrap}
+.opt{display:block;position:relative}
+.opt input{position:absolute;opacity:0}
+.opt span{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;border:2px solid #2c5a40;font-weight:700;cursor:pointer}
+.opt input:checked+span{background:var(--org);border-color:var(--org);color:#fff}
+.opt input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.boardh{font-size:26px;margin:0 0 10px}
+.board{display:grid;gap:8px}
+.ci{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:#173f2a;border-radius:10px;padding:10px 14px}
+.ci .st{font-weight:800;font-size:13px;padding:3px 9px;border-radius:999px;background:#2f7a52;color:#fff;white-space:nowrap}
+.ci .st.help{background:var(--org)}
+.ci .tm{font-size:13px;color:#a9c4b3;white-space:nowrap}
+.ci p{margin:0;font-size:15px}
+.ci.bl{grid-template-columns:minmax(0,1fr) auto}
+.emptyb{border:2px dashed #2c5a40;border-radius:10px;padding:16px;color:#a9c4b3;font-size:15px}
+.bf{display:flex;gap:10px;margin-top:10px}.bf input{flex:1}
+.svc{grid-template-columns:repeat(2,minmax(0,1fr))}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:16px}
+.pick{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:8px;align-content:start}
+.pick.hot{border:2px solid var(--org)}
+.pick h3{margin:0;font-size:26px}
+.pick p{margin:0;color:var(--soft)}
+.pick .price{font:800 24px/1 'Barlow Condensed',sans-serif;color:var(--ink);white-space:nowrap}
+.pick .btn{justify-self:start;margin-top:6px}
+.ptag{justify-self:start;background:var(--green);color:#fff;border-radius:999px;font-size:13px;font-weight:700;padding:2px 10px}
+.pick.hot .ptag{background:var(--org)}
+.faq{display:grid;gap:10px}
+.faq details{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:0 16px}
+.faq summary{cursor:pointer;font-weight:700;font-size:17px;min-height:52px;display:flex;align-items:center}
+.faq p{margin:0 0 14px;color:var(--soft)}
+.glance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.glance a{display:grid;gap:6px;align-content:start;text-decoration:none;color:var(--ink);background:var(--tint);border-radius:12px;padding:18px;border:1.5px solid transparent}
+.glance a:hover{border-color:var(--green2)}
+.glance b{font:800 24px/1.05 'Barlow Condensed',sans-serif}
+.glance span{color:var(--soft)}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--green);color:#fff;font:800 24px 'Barlow Condensed',sans-serif}
+.steps b{display:block;font-size:18px}
+.h3{font-size:26px;margin:20px 0 4px}
+.guides{display:grid;gap:10px;max-width:860px}
+.g{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:0 18px}
+.g summary{cursor:pointer;font:800 24px 'Barlow Condensed',sans-serif;min-height:56px;display:flex;align-items:center}
+.g p{margin:0 0 16px;color:var(--soft);max-width:65ch}
+nav a.l.on{color:var(--org)}
+[hidden]{display:none!important}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;margin-bottom:22px}
+.map{min-height:460px;background:var(--tint);border-radius:14px;overflow:hidden}
+.map svg text{font:600 13px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--tint);stroke-width:4px}
+.map .pin{cursor:pointer}
+.map .pin:focus{outline:none}.map .pin:focus-visible circle.c{stroke:var(--org);stroke-width:3}
+.mapside{display:grid;gap:14px;align-content:start}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.lp{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px dashed var(--soft);margin-right:6px;vertical-align:-1px}
+.lp.on{background:var(--org);border:2px solid var(--org)}
+.towninfo{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:4px}
+.towninfo b{font:800 28px/1 'Barlow Condensed',sans-serif}
+.towninfo span{color:var(--soft)}
+@media(max-width:860px){.mapwrap{grid-template-columns:1fr}.map{min-height:380px}}
+@media(max-width:860px){.glance{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:1fr}.picks{grid-template-columns:1fr}.chhead,.split{grid-template-columns:1fr}.cov,.svc{grid-template-columns:1fr}}
+@media(max-width:600px){.glance{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.hero{min-height:560px}}
+@media(prefers-reduced-motion:no-preference){.arc{stroke-dashoffset:0;animation:a 3s linear infinite}@keyframes a{to{stroke-dashoffset:-56}}}
+.chat{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}
+.rooms{display:grid;gap:6px;align-content:start}
+.room{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-weight:700;color:var(--green2);color:var(--ink);cursor:pointer}
+.room small{font-weight:600;color:var(--soft);font-size:12px}
+.room.on{background:#1d4d34;color:#fff;border-color:#1d4d34}.room.on small{color:#c9dccf}
+.cpane{background:var(--card);border:1px solid var(--line);border-radius:14px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:min(70vh,620px);overflow:hidden}
+.chead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.chead h3{margin:0;font-size:22px}
+.chead select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.msgs{overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:var(--tint)}
+.msg{max-width:85%;background:var(--card);border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:8px 12px}
+.msg.me{align-self:flex-end;background:light-dark(#e7f0ff,#16304d);border-color:light-dark(#cfe0fb,#25476e);border-radius:12px 12px 4px 12px}
+.msg .who{font-size:13px;font-weight:800;color:var(--green2)}.msg .who span{font-weight:600;color:var(--soft)}
+.msg p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg .rm{background:none;border:0;color:#b4471d;font:inherit;font-size:12px;cursor:pointer;padding:0;margin-left:6px}
+.cform{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.cform input{font:inherit;padding:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-width:0}
+.cnote{font-size:13px;color:var(--soft);padding:0 12px 10px}
+.dc{display:inline-flex;align-items:center;gap:8px;margin-top:12px}
+@media(max-width:860px){.chat{grid-template-columns:1fr}.rooms{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto}.cform{grid-template-columns:90px minmax(0,1fr) auto}}
+.map{min-height:clamp(420px,58vw,620px)}
+.map .ping{fill:none;stroke:var(--river);stroke-width:2.5;transform-box:fill-box;transform-origin:center;opacity:0}
+@media(prefers-reduced-motion:no-preference){.map .ping{animation:pg 2.4s ease-out infinite}@keyframes pg{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.4)}}}
+@media(prefers-reduced-motion:reduce){.map .ping{opacity:.6}}
+.map .lk{stroke:var(--org);stroke-width:1.6;stroke-dasharray:5 5;opacity:.55}
+.livebadge{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--org)}
+.livebadge i{width:9px;height:9px;border-radius:50%;background:var(--org);box-shadow:0 0 0 4px color-mix(in srgb,var(--org) 25%,transparent)}
+.feed{display:grid;gap:6px;max-height:300px;overflow-y:auto}
+.feed div{font-size:14px;padding:7px 10px;border-radius:8px;background:var(--tint);display:grid;gap:1px}
+.feed small{color:var(--soft)}
+.cbox{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,24px)}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cbox h3{margin:0 0 6px;font-size:24px}
+.lst{display:grid;gap:8px;margin-top:12px}
+.it{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;background:var(--tint)}
+.it p{margin:2px 0 0}.it small{color:var(--soft)}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--green);color:#fff;margin-right:6px;vertical-align:middle}
+.tag.o{background:var(--org)}.tag.b{background:var(--river)}
+.over{background:color-mix(in srgb,var(--org) 18%,var(--card));border:1.5px solid var(--org)}
+.mini{font:inherit;font-size:13px;font-weight:700;background:none;border:0;color:var(--river);cursor:pointer;padding:0;white-space:nowrap}
+.mini.x{color:#b4471d}
+.hl{color:var(--green2);font-weight:800;text-decoration:none}.hl:hover{text-decoration:underline}
+.av{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--tint);flex:none;display:inline-grid;place-items:center;font-weight:800;color:var(--soft);font-size:15px;overflow:hidden}
+.av.big{width:120px;height:120px;font-size:44px;border:4px solid var(--card);box-shadow:0 0 0 2px var(--line)}
+.board2{display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px;align-items:start}
+.side{display:grid;gap:16px;position:sticky;top:76px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{font:inherit;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.post{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px}
+.post .hd{display:flex;gap:10px;align-items:center}
+.post h4{margin:0;font-size:20px}
+.post .bd{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.cm{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.cm .c1{display:flex;gap:8px;align-items:flex-start}
+.cm .c1 div{background:var(--tint);border-radius:10px;padding:7px 11px;flex:1;min-width:0}
+.cm .c1 p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.posts{display:grid;gap:14px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.ph{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:grid}
+.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--tint)}
+.ph div{padding:10px 12px;display:grid;gap:3px}
+.prof{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+.pcard{display:grid;gap:10px;justify-items:start}
+.mood{font-style:italic;color:var(--soft)}
+.soon{border-style:dashed}
+@media(max-width:860px){.cgrid,.board2,.prof{grid-template-columns:1fr}.side{position:static;order:2}}
+@media(max-width:700px){nav .wrap{flex-wrap:nowrap;overflow-x:auto;gap:18px;scrollbar-width:none}nav .wrap::-webkit-scrollbar{display:none}nav a.l{white-space:nowrap;flex:none}.logo{font-size:20px;flex:none}}
+.liveframe{display:grid;gap:12px;justify-items:start;margin-bottom:22px}.liveframe iframe{width:100%;height:clamp(460px,70vh,720px);border:1.5px solid var(--line);border-radius:14px;background:#0b1510}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#home"><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M1 28C5 20 9 17 13 19C15 13 19 9 23 12C27 10 31 16 33 28Z" fill="#2c6145"/><path d="M1 28C6 23 10 22 14 24C18 20 24 19 33 28Z" fill="#1d4d34"/><path d="M12 9a7 7 0 0 1 10 0M9 6a11 11 0 0 1 16 0" fill="none" stroke="#ff6a2b" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="13" r="3" fill="#ff6a2b"/></svg>Tri-County Mesh</a>
+  <a class="l" href="#home">Home</a><a class="l" href="live.html" style="color:var(--org)">Live map</a><a class="l" href="#start">Start</a><a class="l" href="#meshtastic">Meshtastic</a><a class="l" href="#meshcore">MeshCore</a><a class="l" href="#board">Board</a><a class="l" href="#chat">Chat</a><a class="l" href="#photos">Photos</a><a class="l" href="#community">Community</a><a class="l" href="#news">News</a><a class="l" href="#guides">Guides</a><a class="l" href="#services">Get help</a>
+</div></nav>
+
+<header class="hero" id="top" data-v="home">
+  <svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4d34"/><stop offset="1" stop-color="#4f8a66"/></linearGradient>
+      <linearGradient id="rv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fb1ea"/><stop offset="1" stop-color="#2b6cb0"/></linearGradient>
+      <g id="tree"><path d="M0 0L-9 22H9Z" fill="#0f2c1d"/><rect x="-1.5" y="22" width="3" height="5" fill="#0f2c1d"/></g>
+      <g id="nd"><circle r="16" fill="#ff6a2b" opacity=".22"/><circle r="7" fill="#ff6a2b"/><circle r="3" fill="#fff"/></g>
+    </defs>
+    <rect width="1440" height="620" fill="url(#sk)"/>
+    <circle cx="300" cy="140" r="54" fill="#ffd2a8" opacity=".85"/>
+    <path d="M0 360 C140 300 260 330 380 290 C520 245 640 320 780 280 C940 235 1100 300 1240 250 C1330 220 1400 240 1440 230 L1440 620 L0 620Z" fill="#3d7556"/>
+    <path d="M0 430 C200 380 340 420 520 375 C700 330 860 410 1040 365 C1200 325 1340 380 1440 350 L1440 620 L0 620Z" fill="#2c6145"/>
+    <path d="M0 520 C260 500 480 470 700 495 C900 518 1100 480 1440 500 L1440 620 L0 620Z" fill="url(#rv)" opacity=".9"/>
+    <path d="M0 560 C240 520 520 545 760 530 C1000 515 1220 545 1440 530 L1440 620 L0 620Z" fill="#163d29"/>
+    <g id="trees"></g>
+    <g fill="none" stroke="#ffd9c6" stroke-width="2.5" stroke-dasharray="8 6" opacity=".85">
+      <path class="arc" d="M380 290 Q580 180 780 280"/><path class="arc" d="M780 280 Q1010 150 1240 250"/><path class="arc" d="M520 375 Q650 300 780 280"/><path class="arc" d="M1040 365 Q1140 290 1240 250"/>
+    </g>
+    <use href="#nd" x="380" y="290"/><use href="#nd" x="520" y="375"/><use href="#nd" x="1040" y="365"/>
+    <g transform="translate(780 280)"><rect x="-30" y="-62" width="60" height="38" rx="3" fill="#0f2c1d" stroke="#bfe3cc" stroke-width="2" transform="skewX(-12)"/><path d="M-24 -53h46M-26 -44h46M-28 -35h46" stroke="#4f8a66" stroke-width="2"/><rect x="-2" y="-24" width="4" height="24" fill="#bfe3cc"/><use href="#nd"/></g>
+    <g transform="translate(1240 250)"><rect x="-2" y="-40" width="4" height="40" fill="#bfe3cc"/><use href="#nd" y="-40"/><use href="#nd"/></g>
+  </svg>
+  <div class="copy">
+    <h1>Text without towers, valley to valley.</h1>
+    <p>Tri-County Mesh builds an off-grid Meshtastic network across Delaware, Chenango and Otsego counties, and sets up the devices to join it.</p>
+    <div class="btns"><a class="btn o" href="#services">Get set up</a><a class="btn w" href="live.html">Open the live map</a></div>
+  </div>
+</header>
+<section class="band" id="coverage" data-v="home meshtastic"><div class="wrap">
+  <div class="chhead">
+    <div><span class="livebadge"><i></i>Live</span><h2>Tri-County live map</h2><p class="lead">Real nodes on the air right now. Dashed lines show which nodes hear each other, and red rings and lines show the hops each message takes across the valley.</p></div>
+    <div class="stats"><div><b id="st_towns">0</b><span>towns covered</span></div><div><b id="st_nodes">0</b><span>local nodes</span></div><div><b id="st_need">0</b><span>towns waiting</span></div></div>
+  </div>
+  <div class="liveframe"><iframe src="live.html" title="Tri-County Mesh live map" loading="lazy"></iframe><a class="btn o" href="live.html">Open full screen</a></div>
+  <div class="mapwrap" hidden>
+    <div class="fig map" id="mapfig"><svg id="map" role="img" aria-label="Map of towns in Delaware, Chenango and Otsego counties, colored by mesh coverage"></svg></div>
+    <div class="mapside">
+      <div class="legend"><span><i class="lp on"></i>On the mesh</span><span><i class="lp"></i>Needs a node</span></div><div><b style="display:block;margin-bottom:6px">Live activity</b><div class="feed" id="livefeed"></div></div>
+      <div id="towninfo" class="towninfo"><b>Tap a town</b><span>See how many nodes are there and who lit it up first.</span></div>
+      <p class="note" style="margin:0">Pins mark town centers, not anyone's location. Links are estimated from distance. Real radio packets and hops appear once our gateway is online.</p>
+    </div>
+  </div>
+  <div class="cov" id="cov"></div>
+  <p class="note" id="dbnote">Coverage counts members by town only. No exact locations are ever shown.</p>
+</div></section>
+<section class="band" data-v="home"><div class="wrap">
+  <h2>Tri-County Mesh at a glance</h2>
+  <p class="lead">A local crew building off-grid texting across Delaware, Chenango and Otsego counties. No towers, no bills, no phone required.</p>
+  <div class="glance">
+    <a href="#start"><b>Getting started</b><span>What to buy, how to set it up, and your first message.</span></a>
+    <a href="#meshtastic"><b>Our Meshtastic network</b><span>Local settings, roles, and how to join the map.</span></a>
+    <a href="#news"><b>Local news and check-ins</b><span>Outages, road closures, and "I'm OK" when storms hit.</span></a>
+    <a href="#services"><b>Get help</b><span>Ready-to-go devices, setup sessions and solar installs.</span></a>
+  </div>
+</div></section>
+
+
+
+<section class="band tint" id="passport" data-v="home"><div class="wrap">
+  <div class="chhead">
+    <div><h2>The Mesh Passport</h2><p class="lead">Every town gets a stamp the day its first node goes live, and the person who lights it up is that town's pioneer for good. Collect badges as you go.</p></div>
+    <div class="badges" id="badgekey"></div>
+  </div>
+  <div class="stamps" id="stamps"></div>
+  <div id="mypass" class="mypass" hidden></div>
+</div></section>
+
+<section class="band tint" id="chat" data-v="chat"><div class="wrap">
+  <h2>Talk to the valley</h2>
+  <p class="lead">Chat rooms for each county and the whole Tri-County area. Every message shows the sender's town, so you can filter down to your neighbors. Handles only, never addresses.</p>
+  <div class="chat">
+    <div class="rooms" id="rooms" role="tablist" aria-label="Chat rooms"></div>
+    <div class="cpane">
+      <div class="chead"><h3 id="rname">Tri-County</h3><label>Town <select id="tfilter"><option value="">All towns</option></select></label></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div>
+        <form class="cform" id="chf">
+          <input id="ch_h" maxlength="39" placeholder="Handle" aria-label="Your handle" required>
+          <input id="ch_t" maxlength="300" placeholder="Say hi to the valley" aria-label="Message" required autocomplete="off">
+          <button class="btn o" type="submit">Send</button>
+        </form>
+        <div class="cnote" id="chst" role="status">Be kind. Off the grid? Use our Tri-County channel on the mesh instead.</div>
+      </div>
+    </div>
+  </div>
+  <div id="dcwrap" hidden><a class="btn dc" id="dclink" target="_blank" rel="noopener">Join our Discord</a></div>
+</div></section>
+
+<section class="band" id="bboard" data-v="board"><div class="wrap">
+  <h2>The Bulletin Board</h2>
+  <p class="lead">Post a bulletin and let the valley answer. Ask a question, report how far you reach, show off a setup, or say hi.</p>
+  <div class="board2">
+    <aside class="side">
+      <div class="cbox"><h3>Latest bulletins</h3><div class="feed" id="sidefeed"></div></div>
+      <div class="cbox"><h3>Newest members</h3><div class="lst" id="newmem"></div></div>
+    </aside>
+    <div>
+      <details class="cbox" id="newpost" style="margin-bottom:16px"><summary style="font-weight:800;cursor:pointer;font-size:18px">+ Post a bulletin</summary>
+        <form class="f" id="pf" style="border:0;padding:14px 0 0">
+          <div class="row2"><label>Board<select id="p_cat"></select></label><label>Title<input id="p_title" maxlength="90" required placeholder="I reach Walton from Sidney!"></label></div>
+          <label>Bulletin<textarea id="p_body" maxlength="1500" rows="4" required placeholder="What's on your mind? Never post your address."></textarea></label>
+          <div class="btns"><button class="btn o" type="submit">Post bulletin</button></div>
+          <div class="status" id="pst" role="status"></div>
+        </form>
+      </details>
+      <div class="chips" id="cats"></div>
+      <div class="posts" id="posts"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="photos" data-v="photos"><div class="wrap">
+  <h2>Show your setup</h2>
+  <p class="lead">Rooftop antennas, solar nodes, T-Decks on the kitchen table. Share photos of your gear and see what your neighbors built.</p>
+  <form class="f" id="uf" style="margin-bottom:22px">
+    <div class="row2"><label>Photo<input id="u_file" type="file" accept="image/*" required></label><label>Caption<input id="u_cap" maxlength="140" placeholder="Solar node on the garage, 20 ft up"></label></div>
+    <div class="btns"><button class="btn o" type="submit">Share photo</button></div>
+    <div class="status" id="ust" role="status"></div>
+    <p class="note" style="margin:0">We strip hidden location data from photos before they're saved. Still, keep house numbers and street signs out of the shot.</p>
+  </form>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<section class="band" id="community" data-v="community"><div class="wrap">
+  <h2>Community tools</h2>
+  <p class="lead">Everything a growing mesh needs: find out if you can reach the network, check in on net night, trade gear, and get matched with a neighbor who can help.</p>
+  <div class="cgrid">
+    <div class="cbox" id="reach">
+      <h3>Can I reach the mesh?</h3>
+      <p class="note">Pick your town to see the nearest nodes and your odds of connecting.</p>
+      <label>Your town<select id="r_town2"></select></label>
+      <div class="lst" id="reachout"></div>
+      <p class="note">Estimates only. Hills block signal, so height matters more than distance here.</p>
+    </div>
+    <div class="cbox" id="net">
+      <h3>Weekly net: <span id="netwhen"></span></h3>
+      <p class="note">Every week, send <b>here</b> plus your town on the Tri-County channel, then tap check in. Keep your streak alive.</p>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="n_radio" style="width:auto;min-height:0" checked> I sent it over the radio</label>
+      <div class="btns" style="margin-top:10px"><button class="btn o" id="n_btn" type="button">Check in for this week</button></div>
+      <div class="status" id="nst" role="status"></div>
+      <div class="lst" id="netboard"></div>
+    </div>
+    <div class="cbox" id="wish">
+      <h3>Coverage wishlist</h3>
+      <p class="note">Where do you need signal? The most-wanted towns tell us where the next node goes.</p>
+      <form id="wf" style="display:grid;gap:10px"><div class="row2"><label>Town<select id="w_town" required></select></label><label>Why<input id="w_note" maxlength="100" placeholder="Hunting camp, no cell service"></label></div><div class="btns"><button class="btn o" type="submit">Add to wishlist</button></div></form>
+      <div class="status" id="wst" role="status"></div>
+      <div class="lst" id="wishes"></div>
+    </div>
+    <div class="cbox" id="swap">
+      <h3>Gear swap</h3>
+      <p class="note">Sell, trade, lend or give away radios and parts. Work out details on each other's walls, and meet somewhere public.</p>
+      <form id="sf" style="display:grid;gap:10px"><div class="row2"><label>Type<select id="s_kind"><option>For sale</option><option>For trade</option><option>Free</option><option>Wanted</option><option>Can lend</option></select></label><label>Price<input id="s_price" maxlength="20" placeholder="$25 or blank"></label></div><label>Item<input id="s_title" maxlength="90" required placeholder="Heltec V3 with 915 MHz antenna"></label><div class="btns"><button class="btn o" type="submit">List it</button></div></form>
+      <div class="status" id="sst" role="status"></div>
+      <div class="chips" id="swapf" style="margin:12px 0 0"></div>
+      <div class="lst" id="swaps"></div>
+    </div>
+    <div class="cbox" id="trail">
+      <h3>Trail check-in</h3>
+      <p class="note">Heading out to hike or hunt? Post your trail and when you'll be back. If you're late, neighbors on the mesh can see it and check on you.</p>
+      <form id="tf" style="display:grid;gap:10px"><div class="row2"><label>Trail or area<input id="t_trail" maxlength="60" required placeholder="Bear Spring Mountain"></label><label>Back by<input id="t_back" type="datetime-local" required></label></div><div class="btns"><button class="btn o" type="submit">I'm heading out</button><button class="btn" id="t_done" type="button" hidden style="border-color:var(--line)">I'm back safe</button></div></form>
+      <div class="status" id="tst" role="status"></div>
+      <div class="lst" id="trips"></div>
+      <p class="note">Nobody monitors this around the clock. Always tell someone your plans, and call 911 in an emergency.</p>
+    </div>
+    <div class="cbox" id="crew">
+      <h3>Buddies and town ambassadors</h3>
+      <p class="note">New to mesh? Get matched with a helper in your county. Know your stuff? Help a neighbor or become your town's ambassador.</p>
+      <form id="crf" style="display:grid;gap:10px"><label>I want to<select id="cr_role"><option value="new">Get a buddy (I'm new)</option><option value="helper">Help newbies</option><option value="ambassador">Be a town ambassador</option></select></label><div class="btns"><button class="btn o" type="submit">Sign me up</button><button class="btn" id="cr_off" type="button" hidden style="border-color:var(--line)">Leave</button></div></form>
+      <div class="status" id="crst" role="status"></div>
+      <div class="lst" id="crewout"></div>
+    </div>
+    <div class="cbox soon"><h3>Coming with the gateway</h3>
+      <div class="lst">
+        <div class="it"><div><span class="tag o">Soon</span><b>Mesh-to-web bridge</b><p>Messages on the Tri-County radio channel show up in Chat, and replies go back out over the air.</p></div></div>
+        <div class="it"><div><span class="tag o">Soon</span><b>Live radio pings and hops</b><p>Real packets on the map as they happen, with the route each message took.</p></div></div>
+        <div class="it"><div><span class="tag o">Soon</span><b>Node health alerts</b><p>Get a heads-up when a node goes quiet or its battery runs low.</p></div></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="profile" data-v="profile"><div class="wrap">
+  <div class="prof">
+    <div class="pcard" id="pcard"></div>
+    <div style="display:grid;gap:18px">
+      <form class="f" id="pef" hidden>
+        <h3 style="margin:0">Edit your profile</h3>
+        <label>Profile picture<input id="pe_pic" type="file" accept="image/*"></label>
+        <label>Mood<input id="pe_mood" maxlength="60" placeholder="Waiting on my antenna to ship"></label>
+        <label>About me<textarea id="pe_about" maxlength="600" rows="3" placeholder="What got you into mesh?"></textarea></label>
+        <div class="btns"><button class="btn o" type="submit">Save profile</button></div>
+        <div class="status" id="pest" role="status"></div>
+      </form>
+      <div class="cbox"><h3 id="wallh">Wall</h3>
+        <form id="wlf" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px"><input id="wl_t" maxlength="300" placeholder="Leave a comment" aria-label="Wall comment" required><button class="btn o" type="submit">Post</button></form>
+        <div class="status" id="wlst" role="status"></div>
+        <div class="lst" id="wallout"></div>
+      </div>
+      <div class="cbox"><h3>Setups</h3><div class="gal" id="pgal"></div></div>
+      <div class="cbox"><h3>Bulletins</h3><div class="lst" id="pposts"></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band crier" id="checkin" data-v="news"><div class="wrap split">
+  <div>
+    <h2>Storm check-in</h2>
+    <p class="lead">When the power's out or the river's up, let neighbors know you're okay. On the mesh, send <b>OK</b> and your town on our Tri-County channel. When the internet is up, you can check in here too.</p>
+    <form class="f" id="cf">
+      <div class="row2">
+        <label>Handle<input id="c_h" maxlength="39" required placeholder="TCHL"></label>
+        <label>Town<select id="c_town" required></select></label>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Status">
+        <label class="opt"><input type="radio" name="c_st" value="OK" checked><span>I'm OK</span></label>
+        <label class="opt"><input type="radio" name="c_st" value="Need help"><span>Need help</span></label>
+      </div>
+      <label>Short note<input id="c_note" maxlength="120" placeholder="Power out on our road, all safe"></label>
+      <div class="btns"><button class="btn o" type="submit">Check in</button></div>
+      <div class="status" id="cst" role="status"></div>
+      <p class="note" style="color:#c9dccf;margin:0">In a life-threatening emergency, call 911.</p>
+    </form>
+  </div>
+  <div>
+    <h3 class="boardh">Latest check-ins</h3>
+    <div id="board" class="board"></div>
+    <h3 class="boardh" style="margin-top:26px">Local News</h3>
+    <p class="note" style="color:#c9dccf;margin-top:0">Road closures, flood warnings and outages from around Delaware, Chenango and Otsego counties.</p>
+    <div id="bulletins" class="board"></div>
+    <form id="bf" class="bf" hidden><input id="b_txt" maxlength="200" aria-label="New bulletin" placeholder="Post local news"><button class="btn o" type="submit">Post</button></form>
+  </div>
+</div></section>
+
+<section class="band tint" id="services" data-v="services"><div class="wrap">
+  <h2>Get set up</h2>
+  <p class="lead">Meshtastic is free and license-free, but the settings trip people up. We handle that part so you can just text.</p>
+  <div class="svc">
+    <div><h3>Ready-to-go devices</h3><p>A handheld that arrives set to US, named, updated and tested. Turn it on and text.</p><p class="pr">Device price plus setup</p></div>
+    <div><h3>Setup sessions</h3><p>Bring the device you bought. We flash it, set it up and send your first message together.</p><p class="pr">Flat fee per device</p></div>
+    <div><h3>Solar node installs</h3><p>A solar relay on your roof, barn or pole that extends the mesh for your whole road.</p><p class="pr">Quoted per site</p></div>
+    <div><h3>Loaner devices</h3><p>Try before you buy. Borrow a set-up device for a week and see if the mesh reaches you.</p><p class="pr">Free to borrow</p></div>
+  </div>
+</div></section>
+
+<section class="band" data-v="start"><div class="wrap">
+  <h2>Getting started</h2>
+  <p class="lead">Never touched a radio? Neither had we. Here's the whole thing in six steps.</p>
+  <ol class="steps">
+    <li><div><b>Get a 915 MHz device</b>That's the US band. 868 MHz is for Europe and won't talk to us. See our picks below.</div></li>
+    <li><div><b>Charge it and turn it on</b>Most devices come with Meshtastic already on them. If yours doesn't, we can flash it for you.</div></li>
+    <li><div><b>Set the region to US</b>In the device settings or the Meshtastic app, under LoRa. It's the number one thing beginners miss.</div></li>
+    <li><div><b>Name yourself</b>A long name people can find you by, and a 4-character short name for small screens and maps. A handle is fine.</div></li>
+    <li><div><b>Pick your role</b>Client for a handheld. Client mute if you're home near another node. See the Meshtastic page for why.</div></li>
+    <li><div><b>Say hi</b>Send a message on the default channel and add yourself to the coverage board. Welcome to the mesh.</div></li>
+  </ol>
+</div></section>
+
+<section class="band tint" id="buy" data-v="start"><div class="wrap">
+  <h2>What do I buy?</h2>
+  <p class="lead">Three good ways in. Whatever you pick, get the <b>915 MHz</b> version. That's the US band.</p>
+  <div class="picks">
+    <div class="pick"><span class="ptag">Budget</span><h3>Heltec V3 with case</h3><p class="price">About $30</p><p>A tiny board with a screen. Pair it with the Meshtastic app on your phone to text. Comes with Meshtastic already on it from Rokland.</p><a class="btn gr" href="https://store.rokland.com/collections/heltec-products/products/heltec-wifi-lora-32v3" rel="noopener">See it at Rokland</a></div>
+    <div class="pick"><span class="ptag">Easiest</span><h3>RAK WisMesh Pocket</h3><p class="price">About $78</p><p>An all-in-one pocket device with GPS and a battery built in. Charge it, pair your phone, done.</p><a class="btn gr" href="https://store.rokland.com/pages/meshtastic-hardware-rak-lilygo" rel="noopener">See Rokland's lineup</a></div>
+    <div class="pick hot"><span class="ptag">Like Chelsea's</span><h3>LILYGO T-Deck Plus</h3><p class="price">About $70 to $95</p><p>A little BlackBerry-style handheld with a keyboard and GPS. Texts on its own, no phone needed.</p><a class="btn o" href="https://www.lilygo.cc/en-ca/products/t-deck-plus" rel="noopener">See it at LILYGO</a></div>
+  </div>
+  <p class="note">Prices change. Not sure? <a href="#request" data-need="Ready-to-go device">Ask us</a> and we'll set one up for you.</p>
+</div></section>
+
+<section class="band" id="faq" data-v="start"><div class="wrap split">
+  <div><h2>Questions people ask</h2><p class="lead">Still on the fence? Here are the straight answers.</p></div>
+  <div class="faq">
+    <details open><summary>Do I need a license?</summary><p>No. Meshtastic uses license-free radio frequencies. Anyone can use it.</p></details>
+    <details><summary>Is there a monthly fee?</summary><p>No. You buy the device once. No plan, no SIM card, no bill.</p></details>
+    <details><summary>Is it like a walkie-talkie?</summary><p>Sort of, but for text. You send short messages instead of talking.</p></details>
+    <details><summary>How far does it reach?</summary><p>It depends on hills, trees and how many nodes are around. Messages hop from device to device, so every new node makes the whole mesh reach farther. That's why we need you.</p></details>
+    <details><summary>Does it work when the power and cell towers are down?</summary><p>Yes, as long as your device has battery. Our hilltop nodes run on solar.</p></details>
+    <details><summary>Can people see where I live?</summary><p>Not unless you share your location. Our coverage board only ever shows towns. In the app you can turn position sharing off or make it approximate.</p></details>
+    <details><summary>I'm not techy. Can I still do this?</summary><p>Yes. Most of us started with no idea what we were doing. Grab a ready-to-go device or book a setup session and we'll get you texting.</p></details>
+  </div>
+</div></section>
+
+<section class="band host" id="host" data-v="services"><div class="wrap split">
+  <div>
+    <h2>Host a node</h2>
+    <p class="lead">Own a farm, church, business or house up high? One small solar node can connect a whole valley.</p>
+    <ul>
+      <li>We install it and keep it running.</li>
+      <li>It runs on sunlight and a battery. No wiring into your house.</li>
+      <li>You're listed as a mesh supporter, by name or anonymously.</li>
+      <li>Your neighbors get backup texting during floods and outages.</li>
+    </ul>
+    <div class="btns" style="margin-top:20px"><a class="btn o" href="#request" data-need="Host a node on my property">Offer your hilltop</a></div>
+    <h3 style="font-size:28px;margin:34px 0 6px">Valley weather network</h3>
+    <p style="color:#d5e7db;margin:0">Hilltop nodes can carry small sensors for temperature, humidity and pressure. Together they become live weather from every valley, sent over the mesh, even when the internet is down.</p>
+    <div class="btns" style="margin-top:14px"><a class="btn w" href="#request" data-need="Host a weather node">Host a weather node</a></div>
+  </div>
+
+  <div class="panel">
+    <h3>Local settings</h3>
+    <ul class="kv">
+      <li><span>Region</span><b>US (915 MHz)</b></li>
+      <li><span>Channel</span><b>Default LongFast</b></li>
+      <li><span>Handheld role</span><b>Client</b></li>
+      <li><span>Handheld near a home node</span><b>Client mute</b></li>
+      <li><span>Hilltop relay</span><b>Router, set up with us</b></li>
+    </ul>
+    <p class="note" style="margin-top:12px;color:#cfe3d6">Same settings, same mesh. Your device talks to everyone else's the day you turn it on.</p>
+  </div>
+</div></section>
+
+<section class="band" data-v="meshtastic"><div class="wrap split">
+  <div>
+    <h2>Our Meshtastic network</h2>
+    <p class="lead">Meshtastic is the main network here. Use these settings and your device talks to everyone else's the day you turn it on.</p>
+    <div class="panel">
+      <ul class="kv">
+        <li><span>Region</span><b>US (915 MHz)</b></li>
+        <li><span>Main channel</span><b>Default LongFast</b></li>
+        <li><span>Handheld</span><b>Client</b></li>
+        <li><span>Handheld near a home node</span><b>Client mute</b></li>
+        <li><span>Hilltop relay</span><b>Router, set up with us</b></li>
+        <li><span>Position sharing</span><b>Off or approximate</b></li>
+      </ul>
+    </div>
+  </div>
+  <div>
+    <h3 class="h3">Why roles matter</h3>
+    <p>Every device can repeat messages, but too many repeaters in one spot clog the air. Handhelds stay on Client. If you're home and a solar node is nearby, Client mute keeps your handheld quiet while you still send and receive.</p>
+    <h3 class="h3">Why height wins</h3>
+    <p>Our hills and trees block signals. A node high on a ridge reaches valleys a dozen handhelds can't. That's why we put solar relays on hilltops and why we're always looking for <a href="#host">hosts</a>.</p>
+    <h3 class="h3">Off-grid or MQTT?</h3>
+    <p><b>Off-grid</b> means radio only: messages hop device to device with no internet at all. That's the mesh that works in a flood or outage. <b>MQTT</b> means a node with Wi-Fi bridges the mesh over the internet, so you can reach people far outside radio range. In the app those show as "via MQTT." Both are welcome here. Just know MQTT doesn't work when the internet is down, and its traffic can be seen beyond our area, so keep encryption on and your location approximate.</p>
+    <h3 class="h3">Live maps</h3>
+    <p>A live map of nodes, links and hops is coming once our home gateway is online. Until then, the <a href="#coverage">coverage board</a> shows who's on the mesh by town.</p>
+  </div>
+</div></section>
+
+<section class="band" id="join" data-v="services meshtastic"><div class="wrap split">
+  <div>
+    <h2>Join the local mesh</h2>
+    <p class="lead">Add your device to the coverage board. A handle is enough. No real names, no addresses.</p>
+    <form class="f" id="jf">
+      <div class="row2">
+        <label>Handle<input id="f_h" maxlength="39" required placeholder="TCHL"><small>Your short or long name from the app</small></label>
+        <label>Town<select id="f_town" required></select></label>
+      </div>
+      <label>How you connect<select id="f_cx"><option value="rf">Off-grid (radio only)</option><option value="mqtt">MQTT (internet-linked)</option><option value="both">Both: radio plus MQTT gateway</option></select></label>
+      <label>Device<input id="f_dev" maxlength="60" placeholder="LILYGO T-Deck Plus"><small>Optional</small></label>
+      <div class="btns"><button class="btn gr" type="submit" id="save">Add me to the map</button><button class="btn" type="button" id="del" hidden style="border-color:var(--line);color:var(--ink);background:transparent">Remove me</button></div>
+      <div class="status" id="jst" role="status"></div>
+    </form>
+  </div>
+  <div id="request">
+    <h2>Request help</h2>
+    <p class="lead">Tell us what you need and we'll get back to you.</p>
+    <form class="f" id="rf">
+      <div class="row2"><label>Name<input id="r_name" required maxlength="80"></label><label>Town<input id="r_town" maxlength="60" placeholder="Bainbridge"></label></div>
+      <label>Best way to reach you<input id="r_contact" required maxlength="120" placeholder="Phone or email"></label>
+      <label>What do you need?<select id="r_need"><option>Ready-to-go device</option><option>Setup session</option><option>Solar node install</option><option>Host a node on my property</option><option>Host a weather node</option><option>Borrow a device</option><option>Meetup in my town</option><option>Not sure yet</option></select></label>
+      <label>Anything else<textarea id="r_msg" rows="3" maxlength="600"></textarea></label>
+      <div class="btns"><button class="btn o" type="submit">Send request</button></div>
+      <div class="status" id="rst" role="status"></div>
+    </form>
+  </div>
+</div></section>
+
+<section class="band tint" data-v="meshcore"><div class="wrap split">
+  <div>
+    <h2>MeshCore</h2>
+    <p class="lead">MeshCore is a second off-grid texting system that runs on much of the same hardware. It leans on fixed repeaters to carry messages long distances.</p>
+    <p>It doesn't talk to Meshtastic. A device runs one or the other, and you can switch by flashing it.</p>
+  </div>
+  <div class="panel">
+    <h3 class="h3" style="margin-top:0">Where we stand</h3>
+    <p>Tri-County Mesh is Meshtastic first, since that's what most people around here are buying. If you run MeshCore, or want to, tell us. If enough people are interested, we'll put up MeshCore repeaters too.</p>
+    <div class="btns" style="margin-top:12px"><a class="btn gr" href="#request" data-need="Not sure yet">I'm interested in MeshCore</a></div>
+  </div>
+</div></section>
+<section class="band" data-v="guides"><div class="wrap">
+  <h2>Guides</h2>
+  <p class="lead">Short, plain-English reads for life on the mesh.</p>
+  <div class="guides">
+    <details class="g" open><summary>Going phone-free with a T-Deck</summary><p>A T-Deck has its own keyboard and screen, so you can text without a phone at all. Keep it charged, carry a small power bank, and set your messages to show on its screen. If the power's out for days, your phone may die, but a T-Deck on a power bank keeps going.</p></details>
+    <details class="g"><summary>Keeping your location private</summary><p>Your device can share its GPS position with the mesh. In settings, turn position sharing off, or turn on precision limits so it only shows a rough area. Our coverage board never shows more than your town.</p></details>
+    <details class="g"><summary>Hills, trees and range</summary><p>LoRa signals travel line of sight. A hill between you and the next node blocks you, and thick trees cut range too. Getting a device or antenna higher, even a second-floor window, often helps more than buying a new device.</p></details>
+    <details class="g"><summary>Client, Client mute, Router: which one?</summary><p>Client is right for almost everyone. Client mute is for a handheld sitting near another node at home. Router is only for well-placed, high, always-on nodes, like a solar relay on a ridge. When in doubt, choose Client.</p></details>
+    <details class="g"><summary>What to do in an outage</summary><p>Charge everything when a storm is coming. When the power goes out, send OK and your town on our Tri-County channel so neighbors know you're safe. For a real emergency, call 911 if you can.</p></details>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <div><div style="display:flex;align-items:center;gap:8px"><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M1 28C5 20 9 17 13 19C15 13 19 9 23 12C27 10 31 16 33 28Z" fill="#2c6145"/><path d="M1 28C6 23 10 22 14 24C18 20 24 19 33 28Z" fill="#1d4d34"/><path d="M12 9a7 7 0 0 1 10 0M9 6a11 11 0 0 1 16 0" fill="none" stroke="#ff6a2b" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="13" r="3" fill="#ff6a2b"/></svg><b>Tri-County Mesh</b></div>Based in Sidney, NY. A <a href="https://claude.ai/artifact/RLyQG3YZtQrYPuP49tKYi4">NodeBook</a> chapter.<br>Part of the wider Southern Tier mesh. Say hi to <a href="https://stmesh.net/">STMesh</a> too.</div>
+  <div>Meshtastic® is a registered trademark of Meshtastic LLC. Tri-County Mesh is an independent local group.</div>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+$('#trees').innerHTML=Array.from({length:70},()=>{const x=Math.round(rnd()*1440),y=Math.round(400+rnd()*120),k=(.7+rnd()*.8).toFixed(2);return `<use href="#tree" transform="translate(${x} ${y}) scale(${k})"/>`}).join('');
+const COUNTIES=[
+  {name:'Delaware',towns:['Andes','Bovina','Colchester (Downsville)','Davenport','Delhi','Deposit','Franklin','Hamden','Hancock','Harpersfield','Kortright (Bloomville)','Masonville','Meredith','Middletown (Margaretville)','Roxbury','Sidney','Stamford','Tompkins (Trout Creek)','Walton']},
+  {name:'Chenango',towns:['Afton','Bainbridge','Columbus','Coventry','German','Greene','Guilford','Lincklaen','McDonough','New Berlin','North Norwich','Norwich','Otselic (South Otselic)','Oxford','Pharsalia','Pitcher','Plymouth','Preston','Sherburne','Smithville (Smithville Flats)','Smyrna']},
+  {name:'Otsego',towns:['Burlington','Butternuts (Gilbertsville)','Cherry Valley','Decatur','Edmeston','Exeter (Schuyler Lake)','Hartwick','Laurens','Maryland (Schenevus)','Middlefield','Milford','Morris','New Lisbon (Garrattsville)','Oneonta','Otego','Otsego (Cooperstown)','Pittsfield','Plainfield (Unadilla Forks)','Richfield (Richfield Springs)','Roseboom','Springfield','Unadilla','Westford','Worcester']}
+];
+const LEGACY={Margaretville:'Middletown (Margaretville)',Downsville:'Colchester (Downsville)',Cooperstown:'Otsego (Cooperstown)',Gilbertsville:'Butternuts (Gilbertsville)','Richfield Springs':'Richfield (Richfield Springs)'};
+const fixTown=t=>LEGACY[t]||t;
+const shortName=t=>t.replace(/ \(.*\)$/,'');
+const MAJOR=['Sidney','Walton','Delhi','Hancock','Stamford','Norwich','Oxford','Greene','Sherburne','Bainbridge','Oneonta','Otsego (Cooperstown)','Unadilla','Richfield (Richfield Springs)','Middletown (Margaretville)'];
+const ALL=COUNTIES.flatMap(c=>c.towns);
+let members=[],db=null,uid=null;
+$('#f_town').innerHTML='<option value="">Choose a town</option>'+COUNTIES.map(c=>`<optgroup label="${c.name} County">${c.towns.map(t=>`<option>${t}</option>`).join('')}</optgroup>`).join('');
+$('#c_town').innerHTML=$('#f_town').innerHTML;
+let checkins=[],bulletins=[],canPost=false;
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<1)return 'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+' hr ago';return Math.round(h/24)+' days ago'};
+const BADGES=[['On the map','#1d4d34'],['Town pioneer','#ff6a2b'],['Solar powered','#e0a400'],['Checked in','#2b6cb0']];
+$('#badgekey').innerHTML=BADGES.map(([b,c])=>`<span class="bd"><i style="background:${c}"></i>${b}</span>`).join('');
+function pioneers(){const p={};for(const m of members){if(!ALL.includes(m.town))continue;const t=m.joined||m.updated||0;if(!p[m.town]||t<p[m.town].t)p[m.town]={t,h:m.handle||'',id:m._id}}return p}
+function passport(){
+  const p=pioneers();
+  $('#stamps').innerHTML=ALL.map(t=>p[t]?`<div class="stamp on"><div><b>${esc(t)}</b>Pioneer<small>${esc(p[t].h)}</small></div></div>`:`<div class="stamp"><div><b>${esc(t)}</b>Waiting</div></div>`).join('');
+  const me=uid&&members.find(m=>m._id===uid);const mp=$('#mypass');
+  if(!me){mp.hidden=true;return}
+  const mine=[['On the map',1],['Town pioneer',Object.values(p).some(x=>x.id===uid)],['Solar powered',/solar/i.test(me.device||'')],['Checked in',checkins.some(c=>c._id===uid)]];
+  mp.hidden=false;
+  mp.innerHTML='<b style="margin-right:6px">Your passport:</b>'+mine.filter(x=>x[1]).map(([b])=>{const c=BADGES.find(x=>x[0]===b)[1];return `<span class="bd"><i style="background:${c}"></i>${b}</span>`}).join('');
+}
+function board(){
+  const list=checkins.slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,8);
+  $('#board').innerHTML=list.length?list.map(c=>`<div class="ci"><span class="st ${c.status==='Need help'?'help':''}">${esc(c.status==='Need help'?'Need help':'OK')}</span><p><b>${esc(c.handle)}</b>, ${esc(c.town)}${c.note?' · '+esc(c.note):''}</p><span class="tm">${ago(c.at||0)}</span></div>`).join(''):'<div class="emptyb">No check-ins yet. When a storm hits, this is where neighbors show up.</div>';
+  const bl=bulletins.slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,6);
+  $('#bulletins').innerHTML=bl.length?bl.map(b=>`<div class="ci bl"><p>${esc(b.text)}</p><span class="tm">${ago(b.at||0)}</span></div>`).join(''):'<div class="emptyb">No local news right now.</div>';
+}
+function coverage(){
+  const count={};for(const m of members){if(ALL.includes(m.town))count[m.town]=(count[m.town]||0)+1}
+  mapCount=count;const covered=ALL.filter(t=>count[t]).length,total=Object.values(count).reduce((a,b)=>a+b,0);
+  $('#st_towns').textContent=covered;$('#st_nodes').textContent=total;$('#st_need').textContent=ALL.length-covered;
+  $('#cov').innerHTML=COUNTIES.map(c=>{const n=c.towns.reduce((a,t)=>a+(count[t]||0),0);
+    return `<div class="county"><h3>${c.name} County<span>${n} node${n===1?'':'s'}</span></h3>${c.towns.map(t=>{const k=count[t]||0;
+      return `<div class="town"><span>${t}</span>${k?`<span class="dots">${'<i></i>'.repeat(Math.min(k,5))}${k>5?' +'+(k-5):''}&nbsp;${k}</span>`:'<span class="need">Needs a node</span>'}</div>`}).join('')}</div>`}).join('');
+}
+
+const GEO={
+'Andes':[42.188,-74.786],'Bovina':[42.262,-74.78],'Colchester (Downsville)':[42.080,-74.993],'Davenport':[42.471,-74.844],'Delhi':[42.278,-74.916],'Deposit':[42.060,-75.425],'Franklin':[42.341,-75.166],'Hamden':[42.198,-74.995],'Hancock':[41.954,-75.281],'Harpersfield':[42.445,-74.690],'Kortright (Bloomville)':[42.335,-74.805],'Masonville':[42.248,-75.320],'Meredith':[42.371,-74.937],'Middletown (Margaretville)':[42.148,-74.648],'Roxbury':[42.285,-74.562],'Sidney':[42.315,-75.392],'Stamford':[42.408,-74.615],'Tompkins (Trout Creek)':[42.205,-75.276],'Walton':[42.169,-75.129],
+'Afton':[42.228,-75.525],'Bainbridge':[42.293,-75.479],'Columbus':[42.683,-75.375],'Coventry':[42.310,-75.636],'German':[42.495,-75.840],'Greene':[42.329,-75.770],'Guilford':[42.410,-75.488],'Lincklaen':[42.687,-75.840],'McDonough':[42.495,-75.765],'New Berlin':[42.624,-75.333],'North Norwich':[42.613,-75.527],'Norwich':[42.531,-75.524],'Otselic (South Otselic)':[42.651,-75.772],'Oxford':[42.442,-75.598],'Pharsalia':[42.594,-75.727],'Pitcher':[42.592,-75.849],'Plymouth':[42.611,-75.596],'Preston':[42.522,-75.610],'Sherburne':[42.678,-75.498],'Smithville (Smithville Flats)':[42.393,-75.808],'Smyrna':[42.687,-75.570],
+'Burlington':[42.740,-75.170],'Butternuts (Gilbertsville)':[42.469,-75.322],'Cherry Valley':[42.797,-74.753],'Decatur':[42.660,-74.704],'Edmeston':[42.698,-75.245],'Exeter (Schuyler Lake)':[42.780,-75.030],'Hartwick':[42.661,-75.051],'Laurens':[42.532,-75.088],'Maryland (Schenevus)':[42.549,-74.822],'Middlefield':[42.693,-74.851],'Milford':[42.591,-74.947],'Morris':[42.548,-75.244],'New Lisbon (Garrattsville)':[42.640,-75.170],'Oneonta':[42.453,-75.064],'Otego':[42.392,-75.173],'Otsego (Cooperstown)':[42.700,-74.924],'Pittsfield':[42.611,-75.290],'Plainfield (Unadilla Forks)':[42.850,-75.210],'Richfield (Richfield Springs)':[42.853,-74.986],'Roseboom':[42.733,-74.700],'Springfield':[42.830,-74.870],'Unadilla':[42.325,-75.313],'Westford':[42.639,-74.794],'Worcester':[42.591,-74.750]};
+let selTown=null,mapCount={};
+const mapSvg=$('#map');
+function drawMap(){
+  const W=mapSvg.clientWidth,H=mapSvg.clientHeight;if(!W||!H)return;
+  const lats=Object.values(GEO).map(g=>g[0]),lons=Object.values(GEO).map(g=>g[1]);
+  const la0=Math.min(...lats)-.05,la1=Math.max(...lats)+.05,lo0=Math.min(...lons)-.12,lo1=Math.max(...lons)+.12,k=Math.cos(42.4*Math.PI/180);
+  const pad=30,sc=Math.min((W-2*pad)/((lo1-lo0)*k),(H-2*pad)/(la1-la0));
+  const ox=(W-(lo1-lo0)*k*sc)/2,oy=(H-(la1-la0)*sc)/2;
+  const P=t=>{const[g,o]=GEO[t];return[ox+(o-lo0)*k*sc,oy+(la1-g)*sc]};
+  const narrow=W<520;
+  let grid='';for(let i=1;i<6;i++){grid+=`<line x1="0" x2="${W}" y1="${H*i/6}" y2="${H*i/6}" stroke="var(--line)" stroke-width="1"/>`;grid+=`<line y1="0" y2="${H}" x1="${W*i/6}" x2="${W*i/6}" stroke="var(--line)" stroke-width="1"/>`}
+  const pins=ALL.map(t=>{const[x,y]=P(t),n=mapCount[t]||0,on=n>0,r=on?8+Math.min(n,6)*1.5:6;
+    const lbl=(on||t===selTown||(!narrow&&MAJOR.includes(t)))?`<text x="${x+r+4}" y="${y+4}">${esc(shortName(t))}</text>`:'';
+    const ring=on?`<circle cx="${x}" cy="${y}" r="${r+6}" fill="var(--org)" opacity=".18"/>`:'';
+    return `<g class="pin" tabindex="0" role="button" data-t="${esc(t)}" aria-label="${esc(t)}: ${n} node${n===1?'':'s'}">${ring}<circle class="c" cx="${x}" cy="${y}" r="${r}" fill="${on?'var(--org)':'var(--card)'}" stroke="${on?'#fff':'var(--soft)'}" stroke-width="2" ${on?'':'stroke-dasharray="3 3"'}/>${t===selTown?`<circle cx="${x}" cy="${y}" r="${r+4}" fill="none" stroke="var(--ink)" stroke-width="2"/>`:''}${lbl}</g>`}).join('');
+  let extra='';try{const on=ALL.filter(t=>(mapCount[t]||0)>0);for(let i=0;i<on.length;i++)for(let j=i+1;j<on.length;j++)if(miles(on[i],on[j])<=15){const[a1,b1]=P(on[i]),[a2,b2]=P(on[j]);extra+=`<line class="lk" x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}"/>`}
+    for(const t of hot()){const[x,y]=P(t);extra+=`<circle class="ping" cx="${x}" cy="${y}" r="14"/><circle class="ping" cx="${x}" cy="${y}" r="14" style="animation-delay:1.2s"/>`}}catch(e){}
+  mapSvg.innerHTML=grid+extra+pins;
+}
+function townInfo(t){
+  selTown=t;const n=mapCount[t]||0,p=pioneers()[t],c=COUNTIES.find(c=>c.towns.includes(t));
+  const here=members.filter(m=>m.town===t),rfN=here.filter(m=>m.cx!=='mqtt').length,mqN=here.filter(m=>m.cx==='mqtt'||m.cx==='both').length;
+  $('#towninfo').innerHTML=`<b>${esc(t)}</b><span>${esc(c.name)} County</span><span>${n?`${n} node${n===1?'':'s'} on the mesh`:'No nodes yet. Be the first!'}</span>${n?`<span>${rfN} on radio · ${mqN} via MQTT</span>`:''}${p?`<span>Pioneer: <strong style="color:var(--ink)">${esc(p.h)}</strong></span>`:''}`;
+  drawMap();
+}
+mapSvg.addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)townInfo(g.dataset.t)});
+mapSvg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.pin')){e.preventDefault();townInfo(e.target.closest('.pin').dataset.t)}});
+const mapRO=new ResizeObserver(drawMap);mapRO.observe(mapSvg);
+coverage();passport();board();drawMap();
+
+const DISCORD='';
+if(DISCORD.startsWith('https://')){$('#dclink').href=DISCORD;$('#dcwrap').hidden=false}
+const ROOMS=[['all','Tri-County','Everyone'],['delaware','Delaware','County room'],['chenango','Chenango','County room'],['otsego','Otsego','County room'],['help','Help desk','Setup questions'],['storm','Storm watch','Outages & roads']];
+let chatDocs=[],room='all',isOwner=false;
+const countyOf=t=>{const c=COUNTIES.find(c=>c.towns.includes(t));return c?c.name.toLowerCase():''};
+function chatMsgs(){const out=[];for(const d of chatDocs)for(const m of (d.msgs||[]))out.push({...m,handle:d.handle,town:d.town,_u:d._id});return out.sort((a,b)=>(a.at||0)-(b.at||0))}
+function renderRooms(){
+  const all=chatMsgs();
+  $('#rooms').innerHTML=ROOMS.map(([id,n,s])=>{const c=all.filter(m=>m.room===id).length;return `<button class="room${id===room?' on':''}" role="tab" aria-selected="${id===room}" data-r="${id}"><span>${n}</span><small>${c?c+' msgs':s}</small></button>`}).join('');
+}
+function renderChat(){
+  renderRooms();
+  const r=ROOMS.find(x=>x[0]===room);$('#rname').textContent=r[1];
+  const tf=$('#tfilter').value;
+  const list=chatMsgs().filter(m=>m.room===room&&(!tf||m.town===tf)).slice(-150);
+  const box=$('#msgs');const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<60;
+  box.innerHTML=list.length?list.map(m=>`<div class="msg${m._u===uid?' me':''}"><div class="who">${esc(m.handle||'?')} <span>· ${esc(shortName(m.town||''))} · ${ago(m.at||0)}</span>${(m._u===uid||isOwner)?`<button class="rm" data-u="${esc(m._u)}" data-id="${esc(m.id)}">remove</button>`:''}</div><p>${esc(m.text)}</p></div>`).join(''):`<div class="emptyb" style="color:var(--soft)">No messages here yet. Be the first to say hi.</div>`;
+  if(atEnd||list.length<12)box.scrollTop=box.scrollHeight;
+}
+$('#tfilter').innerHTML+=COUNTIES.map(c=>`<optgroup label="${c.name} County">${c.towns.map(t=>`<option value="${esc(t)}">${esc(shortName(t))}</option>`).join('')}</optgroup>`).join('');
+$('#tfilter').addEventListener('change',renderChat);
+$('#rooms').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;room=b.dataset.r;renderChat()});
+$('#msgs').addEventListener('click',async e=>{
+  const b=e.target.closest('.rm');if(!b||!db)return;
+  const d=chatDocs.find(x=>x._id===b.dataset.u);if(!d)return;
+  const msgs=(d.msgs||[]).filter(m=>m.id!==b.dataset.id);
+  try{await db.doc('chat/'+d._id).update({msgs})}catch(err){$('#chst').textContent='Could not remove that message.'}
+});
+let sending=false;
+$('#chf').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#chst');
+  if(!db||!uid){st.textContent='Chat is not available in this view.';return}
+  if(sending)return;
+  const text=$('#ch_t').value.trim().slice(0,300),handle=$('#ch_h').value.trim().slice(0,39);if(!text||!handle)return;
+  const me=members.find(m=>m._id===uid),mine=chatDocs.find(d=>d._id===uid);
+  const town=me?.town||mine?.town||'';
+  const msg={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),room,text,at:Date.now()};
+  const msgs=[...(mine?.msgs||[]),msg].slice(-40);
+  sending=true;
+  try{await db.doc('chat/'+uid).set({handle,town,msgs,updated:Date.now()});$('#ch_t').value='';st.textContent=town?'Sent.':'Sent. Add yourself to the map so your town shows.'}
+  catch(err){st.textContent=err?.code==='invalid_argument'?'Ask the owner for Contributor access to chat.':'Could not send. Try again in a moment.'}
+  sending=false;
+});
+renderChat();
+
+/* ===== Community, board, photos, profiles ===== */
+const S={forum:[],wall:[],profiles:[],setups:[],wishes:[],net:[],swap:[],trips:[],crew:[]};
+let assets=null,profUid=null,cat='all',openPost=null,swapKind='All';
+const NET_DAY=2,NET_LABEL='Tuesdays, 8 PM';
+const CATS=[['all','All'],['question','Questions'],['reach','Reach reports'],['gear','Gear & setups'],['intro','Introductions'],['events','Events & meetups'],['offtopic','Off-topic']];
+const okId=v=>/^[\w-]{1,80}$/.test(String(v||''));
+const blob=id=>okId(id)?'/_blob/'+id:'';
+const uidOK=v=>/^[\w.:@-]{1,128}$/.test(String(v||''));
+const doc=(c,u)=>S[c].find(d=>d._id===u);
+const mem=u=>members.find(m=>m._id===u);
+const who=u=>{const m=mem(u),p=doc('profiles',u),c=chatDocs.find(d=>d._id===u);return{handle:m?.handle||p?.handle||c?.handle||'Neighbor',town:m?.town||p?.town||c?.town||''}};
+const plink=u=>uidOK(u)?`<a class="hl" href="#u/${encodeURIComponent(u)}">${esc(who(u).handle)}</a>`:esc(who(u).handle);
+const avatar=(u,big)=>{const a=doc('profiles',u)?.avatar,cl='av'+(big?' big':'');return a&&blob(a)?`<img class="${cl}" src="${esc(blob(a))}" alt="">`:`<span class="${cl}" aria-hidden="true">${esc((who(u).handle[0]||'?').toUpperCase())}</span>`};
+const uid8=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function needMe(st){if(!db||!uid){st.textContent='Sign in to Claude to take part.';return false}if(!mem(uid)){st.innerHTML='Add yourself to the map first so neighbors know who you are. <a class="hl" href="#join">Join the map</a>';return false}return true}
+async function save(c,body,st,okMsg){try{await db.doc(c+'/'+uid).set({...body,updated:Date.now()});if(st)st.textContent=okMsg||'Saved.';return true}catch(err){if(st)st.textContent=err?.code==='invalid_argument'?'Ask the owner for Contributor access.':'Could not save. Try again in a moment.';return false}}
+async function dropItem(c,u,field,id){const d=doc(c,u);if(!d)return;try{await db.doc(c+'/'+u).update({[field]:(d[field]||[]).filter(x=>x.id!==id)})}catch(e){}}
+const canMod=u=>u===uid||isOwner;
+const fillTowns=sel=>{sel.innerHTML=$('#f_town').innerHTML};
+async function shrink(file,max,square){
+  const img=await createImageBitmap(file);let w=img.width,h=img.height,sx=0,sy=0,sw=w,sh=h;
+  if(square){const s=Math.min(w,h);sx=(w-s)/2;sy=(h-s)/2;sw=sh=s;w=h=Math.min(s,max)}else{const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k)}
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,sx,sy,sw,sh,0,0,w,h);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+}
+
+/* Activity for the live map */
+function activity(){
+  const ev=[];const add=(u,town,txt,at)=>{if(town&&GEO[town]&&at)ev.push({u,town,txt,at})};
+  for(const c of checkins)add(c._id,c.town,`${c.status==='Need help'?'needs help':'checked in OK'}`,c.at);
+  for(const d of chatDocs)for(const m of d.msgs||[])add(d._id,d.town,'chatted',m.at);
+  for(const d of S.forum){const t=who(d._id).town;for(const p of d.posts||[])add(d._id,t,'posted a bulletin',p.at);for(const r of d.replies||[])add(d._id,t,'commented',r.at)}
+  for(const d of S.setups)for(const i of d.items||[])add(d._id,who(d._id).town,'shared a setup photo',i.at);
+  for(const d of S.net)add(d._id,who(d._id).town,'checked into the net',d.last);
+  for(const m of members)add(m._id,m.town,'joined the map',m.joined);
+  return ev.sort((a,b)=>b.at-a.at);
+}
+function liveFeed(){
+  const ev=activity().slice(0,12);
+  $('#livefeed').innerHTML=ev.length?ev.map(e=>`<div><span>${plink(e.u)} ${esc(e.txt)}</span><small>${esc(shortName(e.town))} · ${ago(e.at)}</small></div>`).join(''):'<div><small>Quiet right now. Activity from around the valley shows up here.</small></div>';
+}
+const hot=()=>{const cut=Date.now()-864e5,s=new Set();for(const e of activity())if(e.at>cut)s.add(e.town);return s};
+function miles(a,b){const[l1,o1]=GEO[a],[l2,o2]=GEO[b],r=Math.PI/180,x=(o2-o1)*r*Math.cos((l1+l2)/2*r),y=(l2-l1)*r;return Math.sqrt(x*x+y*y)*3959}
+
+/* Board */
+function allPosts(){const out=[];for(const d of S.forum)for(const p of d.posts||[])out.push({...p,_u:d._id});return out}
+function allReplies(){const out=[];for(const d of S.forum)for(const r of d.replies||[])out.push({...r,_u:d._id});return out}
+function renderBoard(){
+  const reps=allReplies(),posts=allPosts().map(p=>{const rs=reps.filter(r=>r.to===p.id).sort((a,b)=>a.at-b.at);return{...p,rs,last:Math.max(p.at,...rs.map(r=>r.at))}}).sort((a,b)=>b.last-a.last);
+  $('#cats').innerHTML=CATS.map(([id,n])=>`<button class="chip${id===cat?' on':''}" data-c="${id}">${n}</button>`).join('');
+  const list=posts.filter(p=>cat==='all'||p.cat===cat);
+  const cn=id=>(CATS.find(c=>c[0]===id)||['','General'])[1];
+  $('#posts').innerHTML=list.length?list.map(p=>`<article class="post"><div class="hd">${avatar(p._u)}<div style="min-width:0;flex:1"><div>${plink(p._u)} <small class="note">· ${esc(shortName(who(p._u).town))} · ${ago(p.at)}</small></div><span class="tag b">${esc(cn(p.cat))}</span></div>${canMod(p._u)?`<button class="mini x" data-rmp="${esc(p.id)}" data-u="${esc(p._u)}">remove</button>`:''}</div><h4>${esc(p.title)}</h4><p class="bd">${esc(p.body)}</p>
+    <button class="mini" data-open="${esc(p.id)}">${openPost===p.id?'Hide comments':(p.rs.length?`${p.rs.length} comment${p.rs.length===1?'':'s'}`:'Comment')}</button>
+    ${openPost===p.id?`<div class="cm">${p.rs.map(r=>`<div class="c1">${avatar(r._u)}<div>${plink(r._u)} <small class="note">${ago(r.at)}</small>${canMod(r._u)?` <button class="mini x" data-rmr="${esc(r.id)}" data-u="${esc(r._u)}">remove</button>`:''}<p>${esc(r.body)}</p></div></div>`).join('')}<form data-reply="${esc(p.id)}"><input maxlength="600" required placeholder="Write a comment" aria-label="Comment"><button class="btn o" type="submit">Reply</button></form><div class="status note" data-rst="${esc(p.id)}"></div></div>`:''}
+  </article>`).join(''):'<div class="cbox note">No bulletins here yet. Post the first one!</div>';
+  $('#sidefeed').innerHTML=posts.slice(0,6).map(p=>`<div><a class="hl" href="#board" data-jump="${esc(p.id)}">${esc(p.title)}</a><small>${esc(who(p._u).handle)} · ${ago(p.at)}</small></div>`).join('')||'<div><small>No bulletins yet.</small></div>';
+  $('#newmem').innerHTML=members.slice().sort((a,b)=>(b.joined||0)-(a.joined||0)).slice(0,5).map(m=>`<div class="it" style="align-items:center;justify-content:flex-start">${avatar(m._id)}<div>${plink(m._id)}<br><small>${esc(shortName(m.town||''))}</small></div></div>`).join('')||'<small class="note">Nobody yet.</small>';
+}
+$('#p_cat').innerHTML=CATS.slice(1).map(([id,n])=>`<option value="${id}">${n}</option>`).join('');
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;renderBoard()}});
+$('#sidefeed').addEventListener('click',e=>{const a=e.target.closest('[data-jump]');if(a){cat='all';openPost=a.dataset.jump;renderBoard()}});
+$('#pf').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#pst');if(!needMe(st))return;
+  const d=doc('forum',uid)||{};const p={id:uid8(),cat:$('#p_cat').value,title:$('#p_title').value.trim().slice(0,90),body:$('#p_body').value.trim().slice(0,1500),at:Date.now()};
+  if(!p.title||!p.body)return;st.textContent='Posting…';
+  if(await save('forum',{handle:mem(uid).handle,posts:[...(d.posts||[]),p].slice(-50),replies:d.replies||[]},st,'Posted!')){$('#pf').reset();$('#newpost').open=false;cat='all';openPost=p.id}
+});
+$('#posts').addEventListener('click',async e=>{
+  const o=e.target.closest('[data-open]');if(o){openPost=openPost===o.dataset.open?null:o.dataset.open;renderBoard();return}
+  const rp=e.target.closest('[data-rmp]');if(rp&&confirmish(rp)){await dropItem('forum',rp.dataset.u,'posts',rp.dataset.rmp);return}
+  const rr=e.target.closest('[data-rmr]');if(rr&&confirmish(rr)){await dropItem('forum',rr.dataset.u,'replies',rr.dataset.rmr)}
+});
+function confirmish(b){if(b.dataset.sure)return true;b.dataset.sure='1';b.textContent='tap again to remove';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='remove'}},3000);return false}
+$('#posts').addEventListener('submit',async e=>{
+  const f=e.target.closest('[data-reply]');if(!f)return;e.preventDefault();
+  const st=f.parentElement.querySelector('[data-rst]');if(!needMe(st))return;
+  const t=f.querySelector('input').value.trim().slice(0,600);if(!t)return;
+  const d=doc('forum',uid)||{};
+  await save('forum',{handle:mem(uid).handle,posts:d.posts||[],replies:[...(d.replies||[]),{id:uid8(),to:f.dataset.reply,body:t,at:Date.now()}].slice(-300)},st,' ');
+});
+
+/* Photos */
+function renderPhotos(){
+  const items=[];for(const d of S.setups)for(const i of d.items||[])if(blob(i.asset))items.push({...i,_u:d._id});
+  items.sort((a,b)=>b.at-a.at);
+  const card=i=>`<figure class="ph" style="margin:0"><img src="${esc(blob(i.asset))}" alt="${esc(i.caption||'Mesh setup photo')}" loading="lazy"><div>${i.caption?`<span>${esc(i.caption)}</span>`:''}<small class="note">${plink(i._u)} · ${esc(shortName(who(i._u).town))} · ${ago(i.at)} ${canMod(i._u)?`<button class="mini x" data-rmi="${esc(i.id)}" data-u="${esc(i._u)}">remove</button>`:''}</small></div></figure>`;
+  $('#gal').innerHTML=items.length?items.map(card).join(''):'<div class="cbox note">No photos yet. Be the first to show off your setup.</div>';
+  if(profUid){const mine=items.filter(i=>i._u===profUid);$('#pgal').innerHTML=mine.length?mine.map(card).join(''):'<small class="note">No setup photos yet.</small>'}
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-rmi]');if(b&&confirmish(b))await dropItem('setups',b.dataset.u,'items',b.dataset.rmi)});
+$('#uf').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#ust');if(!needMe(st))return;
+  if(!assets){st.textContent='Photo sharing needs Contributor access. Ask the owner.';return}
+  const f=$('#u_file').files[0];if(!f)return;
+  if(!/^image\//.test(f.type)){st.textContent='Pick a photo.';return}
+  st.textContent='Uploading…';
+  try{const b=await shrink(f,1600,false);const r=await assets.upload(b);const d=doc('setups',uid)||{};
+    if(await save('setups',{items:[...(d.items||[]),{id:uid8(),asset:r.id,caption:$('#u_cap').value.trim().slice(0,140),at:Date.now()}].slice(-12)},st,'Shared!'))$('#uf').reset();
+  }catch(err){st.textContent='Could not upload that photo. Try a smaller one.'}
+});
+
+/* Community */
+function renderReach(){
+  const t=$('#r_town2').value,out=$('#reachout');if(!t||!GEO[t]){out.innerHTML='';return}
+  const nodes=members.filter(m=>GEO[m.town]&&m.cx!=='mqtt').map(m=>({m,d:miles(t,m.town)})).sort((a,b)=>a.d-b.d).slice(0,5);
+  if(!nodes.length){out.innerHTML='<div class="it"><div><b>No radio nodes on the map yet.</b><p>You could be the first in the area.</p></div></div>';return}
+  const v=d=>d<=5?['Strong chance',''] :d<=12?['Likely with some height','b']:d<=20?['Possible from a hilltop or roof antenna','b']:['Unlikely for now','o'];
+  const best=v(nodes[0].d);
+  out.innerHTML=`<div class="it"><div><span class="tag ${best[1]}">${esc(best[0])}</span><p>Closest node is about ${nodes[0].d<1?'under 1':Math.round(nodes[0].d)} mi away.</p></div></div>`+nodes.map(({m,d})=>`<div class="it"><div>${plink(m._id)} <small>· ${esc(shortName(m.town))}</small></div><small>${d<1?'same town':Math.round(d)+' mi'}</small></div>`).join('');
+}
+const weekKey=(t=Date.now())=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)};
+function renderNet(){
+  $('#netwhen').textContent=NET_LABEL;const wk=weekKey();
+  const rows=S.net.map(d=>({u:d._id,n:(d.weeks||[]).length,now:(d.weeks||[]).includes(wk),radio:d.radio})).filter(r=>r.n);
+  const here=rows.filter(r=>r.now),top=rows.slice().sort((a,b)=>b.n-a.n).slice(0,8);
+  const mine=doc('net',uid);$('#n_btn').disabled=!!mine?.weeks?.includes(wk);if($('#n_btn').disabled)$('#n_btn').textContent='Checked in this week ✓';
+  $('#netboard').innerHTML=`<div class="it"><div><b>This week: ${here.length} checked in</b><p>${here.map(r=>plink(r.u)+(r.radio?' 📡':'')).join(', ')||'Be the first!'}</p></div></div>`+(top.length?`<b style="margin-top:6px">Streak leaders</b>`+top.map((r,i)=>`<div class="it"><div>${i+1}. ${plink(r.u)}</div><small>${r.n} week${r.n===1?'':'s'}</small></div>`).join(''):'');
+}
+$('#n_btn').addEventListener('click',async()=>{
+  const st=$('#nst');if(!needMe(st))return;const wk=weekKey(),d=doc('net',uid)||{};
+  if((d.weeks||[]).includes(wk))return;
+  await save('net',{weeks:[...(d.weeks||[]),wk].slice(-104),radio:$('#n_radio').checked,last:Date.now()},st,'You\'re on the roster. See you next week!');
+});
+function renderWishes(){
+  const all=[];for(const d of S.wishes)for(const w of d.items||[])all.push({...w,_u:d._id});
+  const by={};for(const w of all){(by[w.town]=by[w.town]||[]).push(w)}
+  const towns=Object.entries(by).sort((a,b)=>b[1].length-a[1].length).slice(0,10);
+  $('#wishes').innerHTML=towns.length?towns.map(([t,ws])=>`<div class="it"><div><b>${esc(shortName(t))}</b> <span class="tag o">${ws.length} want${ws.length===1?'s':''} it</span>${ws.slice(-3).map(w=>`<p><small>${plink(w._u)}${w.note?': '+esc(w.note):''}${canMod(w._u)?` <button class="mini x" data-rmw="${esc(w.id)}" data-u="${esc(w._u)}">remove</button>`:''}</small></p>`).join('')}</div></div>`).join(''):'<small class="note">No wishes yet.</small>';
+}
+$('#wishes').addEventListener('click',async e=>{const b=e.target.closest('[data-rmw]');if(b&&confirmish(b))await dropItem('wishes',b.dataset.u,'items',b.dataset.rmw)});
+$('#wf').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#wst');if(!needMe(st))return;const town=$('#w_town').value;if(!ALL.includes(town)){st.textContent='Pick a town.';return}
+  const d=doc('wishes',uid)||{};if(await save('wishes',{items:[...(d.items||[]),{id:uid8(),town,note:$('#w_note').value.trim().slice(0,100),at:Date.now()}].slice(-5)},st,'Added to the wishlist.'))$('#w_note').value='';
+});
+const KINDS=['All','For sale','For trade','Free','Wanted','Can lend'];
+function renderSwap(){
+  $('#swapf').innerHTML=KINDS.map(k=>`<button class="chip${k===swapKind?' on':''}" data-k="${esc(k)}">${esc(k)}</button>`).join('');
+  const all=[];for(const d of S.swap)for(const i of d.items||[])all.push({...i,_u:d._id});
+  const list=all.filter(i=>swapKind==='All'||i.kind===swapKind).sort((a,b)=>b.at-a.at).slice(0,30);
+  $('#swaps').innerHTML=list.length?list.map(i=>`<div class="it"><div><span class="tag ${i.kind==='Wanted'?'b':i.kind==='Free'?'':'o'}">${esc(i.kind)}</span><b>${esc(i.title)}</b>${i.price?` · ${esc(i.price)}`:''}<p><small>${plink(i._u)} · ${esc(shortName(who(i._u).town))} · ${ago(i.at)}</small></p></div>${canMod(i._u)?`<button class="mini x" data-rms="${esc(i.id)}" data-u="${esc(i._u)}">remove</button>`:''}</div>`).join(''):'<small class="note">Nothing listed yet.</small>';
+}
+$('#swapf').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){swapKind=b.dataset.k;renderSwap()}});
+$('#swaps').addEventListener('click',async e=>{const b=e.target.closest('[data-rms]');if(b&&confirmish(b))await dropItem('swap',b.dataset.u,'items',b.dataset.rms)});
+$('#sf').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#sst');if(!needMe(st))return;const d=doc('swap',uid)||{};
+  const it={id:uid8(),kind:$('#s_kind').value,title:$('#s_title').value.trim().slice(0,90),price:$('#s_price').value.trim().slice(0,20),at:Date.now()};if(!it.title)return;
+  if(await save('swap',{items:[...(d.items||[]),it].slice(-10)},st,'Listed!')){$('#s_title').value='';$('#s_price').value=''}
+});
+function renderTrips(){
+  const now=Date.now(),act=S.trips.filter(t=>!t.done&&t.back&&now-t.back<2*864e5).sort((a,b)=>a.back-b.back);
+  $('#trips').innerHTML=act.length?act.map(t=>{const late=now>t.back;return `<div class="it${late?' over':''}"><div>${late?'<span class="tag o">Overdue</span>':'<span class="tag">Out</span>'}${plink(t._id)} on <b>${esc(t.trail)}</b><p><small>${late?'Was due back':'Back by'} ${esc(new Date(t.back).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}))}${late?'. Try them on the mesh.':''}</small></p></div></div>`}).join(''):'<small class="note">Nobody out right now.</small>';
+  const mine=doc('trips',uid);$('#t_done').hidden=!(mine&&!mine.done);
+}
+$('#tf').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#tst');if(!needMe(st))return;const back=new Date($('#t_back').value).getTime();
+  if(!back||back<Date.now()){st.textContent='Pick a return time in the future.';return}
+  await save('trips',{trail:$('#t_trail').value.trim().slice(0,60),back,done:false,at:Date.now()},st,'Have a good trip. Tap "I\'m back safe" when you return.');
+});
+$('#t_done').addEventListener('click',async()=>{const d=doc('trips',uid);if(d)await save('trips',{trail:d.trail,back:d.back,done:true,at:d.at},$('#tst'),'Welcome back!')});
+function renderCrew(){
+  const rows=S.crew.filter(c=>c.role).map(c=>({u:c._id,role:c.role,town:who(c._id).town}));
+  const mine=rows.find(r=>r.u===uid);$('#cr_off').hidden=!mine;if(mine)$('#cr_role').value=mine.role;
+  const myC=countyOf(who(uid||'').town);
+  const amb=rows.filter(r=>r.role==='ambassador'),help=rows.filter(r=>r.role!=='new'),newb=rows.filter(r=>r.role==='new');
+  let h='';
+  if(mine?.role==='new'){const near=help.filter(r=>countyOf(r.town)===myC);h+=`<div class="it"><div><b>Your buddies nearby</b><p>${near.map(r=>plink(r.u)+' <small>('+esc(shortName(r.town))+')</small>').join(', ')||'No helpers in your county yet. We\'ll match you soon.'}</p><small>Say hi on their wall.</small></div></div>`}
+  if(mine&&mine.role!=='new'){const near=newb.filter(r=>countyOf(r.town)===myC);h+=`<div class="it"><div><b>Newbies near you</b><p>${near.map(r=>plink(r.u)+' <small>('+esc(shortName(r.town))+')</small>').join(', ')||'Nobody waiting right now.'}</p></div></div>`}
+  h+=`<b style="margin-top:4px">Town ambassadors</b>`+(amb.length?amb.map(r=>`<div class="it"><div>${plink(r.u)}</div><small>${esc(shortName(r.town))}</small></div>`).join(''):'<small class="note">No ambassadors yet. Want to be the first?</small>');
+  h+=`<small class="note">${help.length} helper${help.length===1?'':'s'} · ${newb.length} newbie${newb.length===1?'':'s'} looking for a buddy</small>`;
+  $('#crewout').innerHTML=h;
+}
+$('#crf').addEventListener('submit',async e=>{e.preventDefault();const st=$('#crst');if(!needMe(st))return;await save('crew',{role:$('#cr_role').value},st,'You\'re signed up!')});
+$('#cr_off').addEventListener('click',async()=>{await save('crew',{role:''},$('#crst'),'Removed.')});
+
+/* Profiles */
+function renderProfile(){
+  if(!profUid)return;const u=profUid,m=mem(u),p=doc('profiles',u)||{},w=who(u),own=u===uid;
+  const CXN={rf:'Off-grid',mqtt:'MQTT',both:'Off-grid + MQTT'};
+  $('#pcard').innerHTML=`${avatar(u,true)}<h2 style="margin:0">${esc(w.handle)}</h2>${p.mood?`<div class="mood">Mood: ${esc(p.mood)}</div>`:''}<div>${esc(w.town)}${w.town?' · ':''}${m?esc(m.device||''):''}</div>${m?.cx?`<span class="tag">${esc(CXN[m.cx]||'')}</span>`:''}${p.about?`<p class="bd" style="white-space:pre-wrap;margin:0">${esc(p.about)}</p>`:''}${m?.joined?`<small class="note">On the map since ${esc(new Date(m.joined).toLocaleDateString([], {month:'short',year:'numeric'}))}</small>`:''}`;
+  $('#pef').hidden=!own;if(own&&!$('#pef').dataset.filled){$('#pe_mood').value=p.mood||'';$('#pe_about').value=p.about||'';$('#pef').dataset.filled='1'}
+  $('#wallh').textContent=own?'Your wall':`${w.handle}'s wall`;
+  const hidden=new Set(p.hidden||[]);const items=[];for(const d of S.wall)for(const c of d.items||[])if(c.to===u&&!hidden.has(c.id))items.push({...c,_u:d._id});
+  items.sort((a,b)=>b.at-a.at);
+  $('#wallout').innerHTML=items.length?items.slice(0,40).map(c=>`<div class="it" style="justify-content:flex-start">${avatar(c._u)}<div style="flex:1;min-width:0">${plink(c._u)} <small>${ago(c.at)}</small><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(c.text)}</p></div>${(own||c._u===uid||isOwner)?`<button class="mini x" data-rmc="${esc(c.id)}" data-u="${esc(c._u)}">remove</button>`:''}</div>`).join(''):'<small class="note">No comments yet.</small>';
+  const ps=allPosts().filter(x=>x._u===u).sort((a,b)=>b.at-a.at);
+  $('#pposts').innerHTML=ps.length?ps.slice(0,10).map(x=>`<div class="it"><div><b>${esc(x.title)}</b><p><small>${ago(x.at)}</small></p></div></div>`).join(''):'<small class="note">No bulletins yet.</small>';
+  renderPhotos();
+}
+$('#wallout').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-rmc]');if(!b||!confirmish(b))return;
+  if(b.dataset.u===uid||isOwner){await dropItem('wall',b.dataset.u,'items',b.dataset.rmc);return}
+  const p=doc('profiles',uid)||{};await save('profiles',{...strip(p),hidden:[...(p.hidden||[]),b.dataset.rmc].slice(-500)},null);
+});
+const strip=d=>{const{_id,updated,...r}=d;return r};
+$('#wlf').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#wlst');if(!needMe(st)||!profUid)return;const t=$('#wl_t').value.trim().slice(0,300);if(!t)return;
+  const d=doc('wall',uid)||{};if(await save('wall',{items:[...(d.items||[]),{id:uid8(),to:profUid,text:t,at:Date.now()}].slice(-200)},st,' '))$('#wl_t').value='';
+});
+$('#pef').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#pest');if(!needMe(st))return;const p=doc('profiles',uid)||{};let avatarId=p.avatar||'';
+  const f=$('#pe_pic').files[0];
+  if(f){if(!assets){st.textContent='Profile pictures need Contributor access.';return}st.textContent='Uploading picture…';try{avatarId=(await assets.upload(await shrink(f,400,true))).id}catch(err){st.textContent='Could not upload that picture.';return}}
+  if(await save('profiles',{...strip(p),handle:mem(uid).handle,town:mem(uid).town,avatar:avatarId,mood:$('#pe_mood').value.trim().slice(0,60),about:$('#pe_about').value.trim().slice(0,600)},st,'Profile saved.'))$('#pe_pic').value='';
+});
+
+function renderAll(){renderBoard();renderPhotos();renderReach();renderNet();renderWishes();renderSwap();renderTrips();renderCrew();renderProfile();liveFeed();drawMap()}
+fillTowns($('#r_town2'));fillTowns($('#w_town'));$('#r_town2').addEventListener('change',renderReach);
+setInterval(()=>{renderTrips();liveFeed()},60000);
+renderAll();
+
+const VIEWS=['home','start','meshtastic','meshcore','board','chat','photos','community','news','guides','services','profile'];
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));let v=h,target=null;
+  if(h.startsWith('u/')){v='profile';profUid=h.slice(2);delete $('#pef').dataset.filled;renderProfile()}
+  else if(!VIEWS.includes(v)){const el=h&&document.getElementById(h);const sec=el&&el.closest('[data-v]');v=sec?sec.dataset.v.split(' ')[0]:'home';target=el&&sec?el:null}
+  document.querySelectorAll('[data-v]').forEach(el=>{el.hidden=!el.dataset.v.split(' ').includes(v)});
+  document.querySelectorAll('nav a.l').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  if(target)target.scrollIntoView();else window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);route();
+document.querySelectorAll('[data-need]').forEach(a=>a.addEventListener('click',()=>{$('#r_need').value=a.dataset.need}));
+
+$('#jf').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#jst');
+  if(!db||!uid){st.textContent='Joining is not available in this view.';return}
+  const prev=members.find(m=>m._id===uid);
+  const body={handle:$('#f_h').value.trim().slice(0,39),town:$('#f_town').value,device:$('#f_dev').value.trim().slice(0,60),cx:$('#f_cx').value,updated:Date.now(),joined:prev?.joined||Date.now()};
+  if(!ALL.includes(body.town)){st.textContent='Pick your town.';return}
+  st.textContent='Saving…';
+  try{await db.doc('members/'+uid).set(body);st.textContent='You are on the map.';$('#del').hidden=false;$('#save').textContent='Update'}
+  catch(err){st.textContent=err?.code==='invalid_argument'?'Ask the owner for Contributor access to join.':'Could not save. Try again in a moment.'}
+});
+$('#del').addEventListener('click',async()=>{
+  if(!db||!uid)return;
+  try{await db.doc('members/'+uid).delete();$('#jf').reset();$('#del').hidden=true;$('#save').textContent='Add me to the map';$('#jst').textContent='Removed from the map.'}
+  catch(err){$('#jst').textContent='Could not remove it. Try again.'}
+});
+$('#rf').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#rst');
+  if(!db||!uid){st.textContent='Requests are not available in this view.';return}
+  const body={name:$('#r_name').value.trim(),town:$('#r_town').value.trim(),contact:$('#r_contact').value.trim(),need:$('#r_need').value,msg:$('#r_msg').value.trim(),at:Date.now()};
+  st.textContent='Sending…';
+  try{await db.collection('requests/'+uid+'/items').add(body);$('#rf').reset();st.textContent="Got it. We'll reach out soon."}
+  catch(err){st.textContent='Could not send. Try again in a moment.'}
+});
+
+$('#cf').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#cst');
+  if(!db||!uid){st.textContent='Check-ins are not available in this view.';return}
+  const town=$('#c_town').value;if(!ALL.includes(town)){st.textContent='Pick your town.';return}
+  const body={handle:$('#c_h').value.trim().slice(0,39),town,status:document.querySelector('input[name=c_st]:checked').value,note:$('#c_note').value.trim().slice(0,120),at:Date.now()};
+  st.textContent='Checking in…';
+  try{await db.doc('checkins/'+uid).set(body);st.textContent='Checked in. Stay safe.';$('#c_note').value=''}
+  catch(err){st.textContent=err?.code==='invalid_argument'?'Ask the owner for Contributor access to check in.':'Could not check in. Try again in a moment.'}
+});
+$('#bf').addEventListener('submit',async e=>{
+  e.preventDefault();const t=$('#b_txt').value.trim().slice(0,200);if(!t||!db||!canPost)return;
+  try{await db.collection('bulletins').add({text:t,at:Date.now()});$('#b_txt').value=''}catch(err){}
+});
+
+(async()=>{
+  const c=window.claude;
+  db=c?.use?await c.use('db'):null;
+  const user=c?.use?await c.use('user'):null;
+  if(!db)return;
+  try{uid=user?await user.id():null}catch(e){uid=null}
+  try{canPost=user?.canEdit?!!(await user.canEdit()):false}catch(e){canPost=false}
+  $('#bf').hidden=!canPost;
+  try{isOwner=user?.isOwner?!!(await user.isOwner()):canPost}catch(e){isOwner=canPost}
+  try{assets=await c.use('assets')}catch(e){assets=null}
+  for(const k of Object.keys(S))db.collection(k).limit(1000).onSnapshot(sn=>{S[k]=sn.docs.map(d=>({...d.data(),_id:d.id}));renderAll()},()=>{});
+  renderAll();
+  db.collection('chat').limit(500).onSnapshot(sn=>{chatDocs=sn.docs.map(d=>({...d.data(),_id:d.id}));renderChat();
+    const mine=uid&&chatDocs.find(d=>d._id===uid);if(mine&&!$('#ch_h').value)$('#ch_h').value=mine.handle||'';renderAll()},()=>{$('#chst').textContent='Chat is unavailable right now.'});
+  db.collection('checkins').orderBy('at','desc').limit(50).onSnapshot(sn=>{checkins=sn.docs.map(d=>{const v={...d.data(),_id:d.id};v.town=fixTown(v.town);return v});board();passport();
+    const mine=uid&&checkins.find(x=>x._id===uid);if(mine&&!$('#c_h').value){$('#c_h').value=mine.handle||'';$('#c_town').value=mine.town||''}},()=>{});
+  db.collection('bulletins').orderBy('at','desc').limit(20).onSnapshot(sn=>{bulletins=sn.docs.map(d=>d.data());board()},()=>{});
+  const note=$('#dbnote'),base=note.textContent;
+  let timer=setTimeout(()=>{note.textContent="The coverage board can't be reached yet. It will update when the connection returns."},10000);
+  db.collection('members').limit(1000).onSnapshot(snap=>{
+    members=snap.docs.map(d=>{const v={...d.data(),_id:d.id};v.town=fixTown(v.town);return v});
+    if(!snap.metadata.fromCache){clearTimeout(timer);note.textContent=base}
+    coverage();passport();renderAll();if(selTown)townInfo(selTown);
+    const mine=uid&&members.find(m=>m._id===uid);
+    if(mine&&!$('#f_h').value){$('#f_h').value=mine.handle||'';$('#f_town').value=mine.town||'';$('#f_dev').value=mine.device||'';$('#f_cx').value=mine.cx||'rf';$('#del').hidden=false;$('#save').textContent='Update'}
+  },()=>{clearTimeout(timer);note.textContent='The coverage board is unavailable right now.'});
+})();
+}
+</script>
+</body>
+</html>
