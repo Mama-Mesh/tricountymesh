@@ -1023,13 +1023,22 @@ function townFromArea(a){a=String(a||'').toLowerCase().trim();if(!a)return '';
   let best='',len=0;for(const t of ALL){const names=[shortName(t)];const m=t.match(/\((.*)\)/);if(m)names.push(m[1]);
     for(const n of names){const k=n.toLowerCase();if((a===k||a.startsWith(k+' ')||a.startsWith(k+','))&&k.length>len){best=t;len=k.length}}}
   return best}
+function nearestTown(lat,lon){let best='',d=1e9;const r=Math.PI/180;
+  for(const t of ALL){const g=GEO[t];if(!g)continue;const x=(lon-g[1])*r*Math.cos((lat+g[0])/2*r),y=(lat-g[0])*r,m=Math.sqrt(x*x+y*y)*3959;if(m<d){d=m;best=t}}
+  return d<=8?best:''}
+const normId=v=>{v=String(v||'').trim().toLowerCase();return v?(v.startsWith('!')?v:'!'+v):''};
 async function nodeBookFeed(){
-  const jf=$('#jf');if(jf)jf.innerHTML='<p style="margin:0 0 14px">Your town lights up when you list your node in NodeBook with your town as the area (for example "Sidney, NY").</p><div class="btns"><a class="btn gr" href="https://getnodebook.com/#join">Add my node on NodeBook</a></div>';
-  try{const r=await fetch(NB_URL+'/rest/v1/nodebook_listings?select=owner,long_name,short_name,hw,cx,area,chapter,updated_at',{headers:{apikey:NB_KEY}});
-    if(!r.ok)throw 0;const rows=await r.json();
-    members=rows.map(x=>({_id:x.owner,handle:x.short_name||x.long_name||'',town:townFromArea(x.area),device:x.hw||'',cx:x.cx||'rf',joined:Date.parse(x.updated_at)||0})).filter(m=>m.town);
-    coverage();passport();drawMap();if(selTown)townInfo(selTown);
-  }catch(e){}
+  const jf=$('#jf');if(jf)jf.innerHTML='<p style="margin:0 0 14px">Your town lights up automatically when our gateway hears your radio and it shares a position. You can also list your node in NodeBook with your town as the area (for example "Sidney, NY").</p><div class="btns"><a class="btn gr" href="https://getnodebook.com/#join">Add my node on NodeBook</a><a class="btn" href="live.html" style="border-color:var(--line);color:var(--ink);background:transparent">See the live map</a></div>';
+  const H={headers:{apikey:NB_KEY}},out=[],seen=new Set();
+  try{const r=await fetch(NB_URL+'/rest/v1/nodes?select=id,long_name,short_name,hw,lat,lon,last_heard,updated_at&limit=1000',H);
+    if(r.ok){const cutoff=Date.now()-7*864e5;
+      for(const x of await r.json()){if(x.lat==null||x.lon==null)continue;const t=nearestTown(+x.lat,+x.lon);const heard=Date.parse(x.last_heard||x.updated_at)||0;
+        if(!t||heard<cutoff)continue;const id=normId(x.id);seen.add(id);
+        out.push({_id:id,handle:x.short_name||x.long_name||id,town:t,device:x.hw||'',cx:'rf',joined:heard})}}}catch(e){}
+  try{const r=await fetch(NB_URL+'/rest/v1/nodebook_listings?select=owner,node_id,long_name,short_name,hw,cx,area,chapter,updated_at',H);
+    if(r.ok){for(const x of await r.json()){const t=townFromArea(x.area);if(!t)continue;const id=normId(x.node_id);if(id&&seen.has(id))continue;
+      out.push({_id:x.owner,handle:x.short_name||x.long_name||'',town:t,device:x.hw||'',cx:x.cx||'rf',joined:Date.parse(x.updated_at)||0})}}}catch(e){}
+  members=out;coverage();passport();drawMap();if(selTown)townInfo(selTown);
 }
 (async()=>{
   const c=window.claude;
