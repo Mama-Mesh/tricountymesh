@@ -1000,9 +1000,13 @@ $('#rf').addEventListener('submit',async e=>{
     const row={name:$('#r_name').value.trim().slice(0,80),area:('Tri-County: '+$('#r_town').value.trim()).slice(0,60),contact:$('#r_contact').value.trim().slice(0,120),need:$('#r_need').value.slice(0,60),msg:$('#r_msg').value.trim().slice(0,600)};
     if(!row.name||!row.contact){st.textContent='Add your name and a way to reach you.';return}
     st.textContent='Sending…';
-    try{const r=await fetch(NB_URL+'/rest/v1/nodebook_requests',{method:'POST',headers:{apikey:NB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
-      if(!r.ok)throw 0;$('#rf').reset();st.textContent="Got it. We'll reach out soon."}
-    catch(err){st.textContent='Could not send. Try again in a moment.'}
+    const mail={access_key:'bf0760c0-345a-4894-b95c-96e011c6625a',subject:'New Tri-County Mesh help request: '+row.need,from_name:'Tri-County Mesh website',name:row.name,town:$('#r_town').value.trim(),contact:row.contact,need:row.need,message:row.msg||'(none)'};
+    if(row.contact.includes('@'))mail.replyto=row.contact;
+    const tries=await Promise.allSettled([
+      fetch(NB_URL+'/rest/v1/nodebook_requests',{method:'POST',headers:{apikey:NB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)}).then(r=>{if(!r.ok)throw 0}),
+      fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(mail)}).then(r=>r.json()).then(j=>{if(!j.success)throw 0})]);
+    if(tries.some(t=>t.status==='fulfilled')){$('#rf').reset();st.textContent="Got it. We'll reach out soon."}
+    else st.textContent='Could not send. Try again in a moment.'
     return}
   const body={name:$('#r_name').value.trim(),town:$('#r_town').value.trim(),contact:$('#r_contact').value.trim(),need:$('#r_need').value,msg:$('#r_msg').value.trim(),at:Date.now()};
   st.textContent='Sending…';
