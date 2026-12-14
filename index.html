@@ -996,7 +996,14 @@ $('#del').addEventListener('click',async()=>{
 });
 $('#rf').addEventListener('submit',async e=>{
   e.preventDefault();const st=$('#rst');
-  if(!db||!uid){st.textContent='Requests are not available in this view.';return}
+  if(!db||!uid){
+    const row={name:$('#r_name').value.trim().slice(0,80),area:('Tri-County: '+$('#r_town').value.trim()).slice(0,60),contact:$('#r_contact').value.trim().slice(0,120),need:$('#r_need').value.slice(0,60),msg:$('#r_msg').value.trim().slice(0,600)};
+    if(!row.name||!row.contact){st.textContent='Add your name and a way to reach you.';return}
+    st.textContent='Sending…';
+    try{const r=await fetch(NB_URL+'/rest/v1/nodebook_requests',{method:'POST',headers:{apikey:NB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
+      if(!r.ok)throw 0;$('#rf').reset();st.textContent="Got it. We'll reach out soon."}
+    catch(err){st.textContent='Could not send. Try again in a moment.'}
+    return}
   const body={name:$('#r_name').value.trim(),town:$('#r_town').value.trim(),contact:$('#r_contact').value.trim(),need:$('#r_need').value,msg:$('#r_msg').value.trim(),at:Date.now()};
   st.textContent='Sending…';
   try{await db.collection('requests/'+uid+'/items').add(body);$('#rf').reset();st.textContent="Got it. We'll reach out soon."}
