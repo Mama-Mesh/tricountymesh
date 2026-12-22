@@ -278,7 +278,7 @@ nav a.l.on{color:var(--org)}
   <a class="logo" href="#home"><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M1 28C5 20 9 17 13 19C15 13 19 9 23 12C27 10 31 16 33 28Z" fill="#2c6145"/><path d="M1 28C6 23 10 22 14 24C18 20 24 19 33 28Z" fill="#1d4d34"/><path d="M12 9a7 7 0 0 1 10 0M9 6a11 11 0 0 1 16 0" fill="none" stroke="#ff6a2b" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="13" r="3" fill="#ff6a2b"/></svg>Tri-County Mesh</a>
   <a class="l" href="#home">Home</a><a class="l" href="live.html" style="color:var(--org)">Live map</a><a class="l" href="#start">Start</a><a class="l" href="#meshtastic">Meshtastic</a><a class="l" href="#meshcore">MeshCore</a><a class="l" href="#board">Board</a><a class="l" href="#chat">Chat</a><a class="l" href="#photos">Photos</a><a class="l" href="#community">Community</a><a class="l" href="#news">News</a><a class="l" href="#guides">Guides</a><a class="l" href="#services">Help</a>
 </div></nav>
-<div class="ticker" id="ticker" role="region" aria-label="Weather alerts" hidden><span class="lbl" id="tk_lbl">⚠️ Alerts</span><div class="vp"><div class="track" id="tk_track"></div></div><div class="temp" id="tk_temp" hidden><span id="tk_tv" title=""></span><button type="button" id="tk_loc" aria-label="Show the temperature where I am" title="Use my exact location">📍</button></div></div>
+<div class="ticker" id="ticker" role="region" aria-label="Weather alerts" hidden><span class="lbl" id="tk_lbl">⚠️ Alerts</span><div class="vp"><div class="track" id="tk_track"></div></div><div class="temp" id="tk_temp" hidden><span id="tk_tv" title=""></span></div></div>
 
 <header class="hero" id="top" data-v="home">
   <svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -1156,7 +1156,7 @@ function ticker(mine){
   tk.classList.add('moving');
   requestAnimationFrame(()=>{tk.style.setProperty('--dur',Math.max(18,tr.scrollWidth/2/70)+'s')});
 }
-/* Temperature: Sidney by default, or the viewer's own spot if they tap 📍 */
+/* Temperature for Sidney */
 const HOME_WX=[42.315,-75.392,'Sidney'];
 async function loadTemp(la,lo,fallbackName){
   try{
@@ -1168,31 +1168,11 @@ async function loadTemp(la,lo,fallbackName){
     const deg=per.temperatureUnit==='C'?Math.round(per.temperature*9/5+32):per.temperature;
     $('#tk_tv').innerHTML=`<b>${esc(deg)}°F</b> <small>${esc(city)}</small> <small class="fc">· ${esc(per.shortForecast||'')}</small>`;
     $('#tk_tv').title=`${deg}°F in ${city}: ${per.shortForecast||''}`;
-    $('#tk_temp').hidden=false;return true;
+    $('#tk_temp').hidden=false;$('#ticker').hidden=false;return true;
   }catch(e){return false}
 }
-function myTemp(ask){
-  if(!navigator.geolocation){return}
-  const btn=$('#tk_loc');btn.textContent='⏳';
-  navigator.geolocation.getCurrentPosition(async p=>{
-    const ok=await loadTemp(p.coords.latitude,p.coords.longitude,'');btn.textContent='📍';
-    if(ok){try{localStorage.setItem('tcm_myloc','1')}catch(e){}}else if(ask){btn.title='Weather is only available in the US. Showing Sidney.'}
-  },()=>{btn.textContent='📍';try{localStorage.removeItem('tcm_myloc')}catch(e){}},{maximumAge:30*60000,timeout:10000,enableHighAccuracy:false});
-}
-$('#tk_loc').addEventListener('click',()=>myTemp(true));
-/* Rough town from the visitor's internet connection (city-level, nothing saved on our side) */
-async function ipSpot(){
-  try{const c=sessionStorage.getItem('tcm_ip');if(c)return JSON.parse(c)}catch(e){}
-  try{const j=await (await fetch('https://ipapi.co/json/')).json();
-    if(j&&j.country_code==='US'&&typeof j.latitude==='number'){const v=[j.latitude,j.longitude,j.city||''];try{sessionStorage.setItem('tcm_ip',JSON.stringify(v))}catch(e){}return v}}catch(e){}
-  return null}
-async function autoTemp(){const v=await ipSpot();if(!(v&&await loadTemp(...v)))await loadTemp(...HOME_WX)}
-function startTemp(){
-  let mine=false;try{mine=localStorage.getItem('tcm_myloc')==='1'}catch(e){}
-  mine?(loadTemp(...HOME_WX).then(()=>myTemp(false))):autoTemp();
-  setInterval(()=>{let m=false;try{m=localStorage.getItem('tcm_myloc')==='1'}catch(e){};m?myTemp(false):autoTemp()},20*60000);
-}
-async function loadAlerts(){if(!sb)return;const {data,error}=await sb.from('mesh_alerts').select('*').order('created_at',{ascending:false}).limit(50);if(!error){alerts=data||[];renderAlerts()}}
+function startTemp(){loadTemp(...HOME_WX);setInterval(()=>loadTemp(...HOME_WX),20*60000)}
+async function loadAlerts(){if(!sb)return;const {data,error}=await sb.from('mesh_alerts').select('*').order('created_at',{ascending:false}).limit(50);if(!error)alerts=data||[];renderAlerts()}
 async function loadCheckins(){if(!sb)return;
   const since=new Date(Date.now()-3*864e5).toISOString();
   const {data,error}=await sb.from('mesh_checkins').select('*').gte('created_at',since).order('created_at',{ascending:false}).limit(100);
@@ -1229,6 +1209,7 @@ $('#alerts').addEventListener('click',async e=>{const b=e.target.closest('[data-
   if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete'}},3000);return}
   const {error}=await sb.from('mesh_alerts').delete().eq('id',b.dataset.del);if(!error)loadAlerts()});
 function startSupa(){
+  try{ticker([])}catch(e){}
   if(!window.supabase?.createClient){$('#alerts').innerHTML='<div class="emptyb">Alerts can\'t load right now. Refresh to try again.</div>';loadNWS();setInterval(loadNWS,300000);startTemp();return}
   sb=window.supabase.createClient(NB_URL,NB_KEY);
   try{const m=JSON.parse(localStorage.getItem('tcm_ci')||'null');if(m){$('#c_h').value=m.h||'';$('#c_town').value=m.t||''}}catch(e){}
