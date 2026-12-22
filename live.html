@@ -38,11 +38,15 @@ input{width:100%;font:inherit;padding:9px 11px;border-radius:9px;border:1px soli
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
 .ln{width:22px;height:0;border-top:2px dashed var(--org);display:inline-block}
 .ln.hop{border-top:3px solid var(--red)}
+.ln.dir{border-top:2px solid var(--green)}
+.hollow{border:2px dashed var(--soft);background:transparent!important}
 .demo{background:#3a2a10;border:1px solid #7a5a1d;color:#ffd9a6;border-radius:10px;padding:10px 12px;font-size:14px}
 .err{background:#3a1414;border:1px solid #7a2a2a;color:#ffc9c9;border-radius:10px;padding:10px 12px;font-size:14px}
 /* map marks */
 .nd{position:relative;width:14px;height:14px}
 .nd .core{position:absolute;inset:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 12px 3px currentColor;background:currentColor}
+.nd.approx .core{background:transparent;border:2px dashed currentColor;box-shadow:none}
+.nd.gw{width:18px;height:18px;margin:-2px}.nd.gw .core{border-color:#3fd17c;box-shadow:0 0 0 4px rgba(63,209,124,.25),0 0 14px 4px currentColor}
 .ring{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2.5px solid var(--red);border-radius:50%;opacity:0;animation:ring 2.2s ease-out forwards;pointer-events:none}
 @keyframes ring{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(7)}}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
@@ -68,7 +72,7 @@ input{width:100%;font:inherit;padding:9px 11px;border-radius:9px;border:1px soli
     <div class="stats">
       <div><b id="s_on">0</b><span>online now</span></div>
       <div><b id="s_links">0</b><span>radio links</span></div>
-      <div><b id="s_pk">0</b><span>packets 24h</span></div>
+      <div><b id="s_pk">0</b><span>packets heard 24h</span></div>
     </div>
     <div><h2>Live activity</h2><div class="feed" id="feed"><div class="muted">Listening…</div></div></div>
     <div><h2>Nodes</h2><input id="q" placeholder="Search name or ID" aria-label="Search nodes"><div class="nodes" id="nodes" style="margin-top:8px"></div></div>
@@ -76,6 +80,8 @@ input{width:100%;font:inherit;padding:9px 11px;border-radius:9px;border:1px soli
       <span><i class="dot" style="background:var(--org)"></i>Heard in the last 2 hours</span>
       <span><i class="dot" style="background:var(--blue)"></i>Heard today</span>
       <span><i class="dot" style="background:#6b7d72"></i>Quiet for a day or more</span>
+      <span><i class="dot hollow"></i>No location shared (shown near the gateway)</span>
+      <span><i class="ln dir"></i>Heard directly by our gateway</span>
       <span><i class="ln"></i>Nodes that hear each other</span>
       <span><i class="ln hop"></i>Path a message hopped</span>
     </div></div>
@@ -87,7 +93,7 @@ input{width:100%;font:inherit;padding:9px 11px;border-radius:9px;border:1px soli
 <script src="config.js"></script>
 <script>
 (function(){
-const C=Object.assign({REFRESH_SECONDS:15,ROUND_DEGREES:0.02,CENTER:[42.33,-75.25],ZOOM:9},window.MESH_CONFIG||{});
+const C=Object.assign({REFRESH_SECONDS:15,ROUND_DEGREES:0.02,CENTER:[42.33,-75.25],ZOOM:9,GATEWAY_SHORT:'SGW1',GATEWAY_POS:[42.31,-75.39]},window.MESH_CONFIG||{});
 const DEMO=!C.SUPABASE_URL||!C.SUPABASE_ANON_KEY;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -99,7 +105,8 @@ if(!window.L){$('#notice').innerHTML='<div class="err">The map library could not
 const map=L.map('map',{zoomControl:true,attributionControl:true}).setView(C.CENTER,C.ZOOM);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,className:'darktiles',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
 const linkLayer=L.layerGroup().addTo(map),hopLayer=L.layerGroup().addTo(map),nodeLayer=L.layerGroup().addTo(map);
-let nodes=[],links=[],packets=[],seen=new Set(),first=true,markers={};
+let nodes=[],links=[],packets=[],seen=new Set(),first=true,markers={},gw=null,pkCount=0;
+const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
 
 function color(n){const age=Date.now()-n.heard;return age<2*36e5?'#ff6a2b':age<864e5?'#5aa8ff':'#6b7d72'}
 const pos=id=>{const n=nodes.find(x=>x.id===id);return n&&n.lat!=null?[n.lat,n.lon]:null};
@@ -107,16 +114,17 @@ const nm=id=>{const n=nodes.find(x=>x.id===id);return n?(n.short||n.long||id):id
 
 function draw(){
   linkLayer.clearLayers();nodeLayer.clearLayers();markers={};
-  for(const l of links){const a=pos(l.a),b=pos(l.b);if(a&&b)L.polyline([a,b],{color:'#ff6a2b',weight:1.6,opacity:.55,dashArray:'5 6',interactive:false}).addTo(linkLayer)}
+  for(const l of links){const a=pos(l.a),b=pos(l.b);if(a&&b)L.polyline([a,b],l.direct?{color:'#3fd17c',weight:2,opacity:.7,interactive:false}:{color:'#ff6a2b',weight:1.6,opacity:.55,dashArray:'5 6',interactive:false}).addTo(linkLayer)}
   for(const n of nodes){if(n.lat==null)continue;
-    const icon=L.divIcon({className:'',html:`<div class="nd" style="color:${color(n)}"><div class="core"></div></div>`,iconSize:[14,14],iconAnchor:[7,7]});
+    const isGw=gw&&n.id===gw.id;
+    const icon=L.divIcon({className:'',html:`<div class="nd${n.approx?' approx':''}${isGw?' gw':''}" style="color:${color(n)}"><div class="core"></div></div>`,iconSize:[14,14],iconAnchor:[7,7]});
     const nb=links.filter(l=>l.a===n.id||l.b===n.id).map(l=>nm(l.a===n.id?l.b:l.a));
     const m=L.marker([n.lat,n.lon],{icon,title:n.long||n.id,keyboard:true}).addTo(nodeLayer);
-    m.bindPopup(`<b>${esc(n.long||n.id)}</b> <span class="muted">${esc(n.short||'')}</span><br><small>${esc(n.id)}</small><br>${n.hw?esc(n.hw)+'<br>':''}${n.role?'Role: '+esc(n.role)+'<br>':''}Last heard ${esc(ago(n.heard))}${n.battery!=null?'<br>Battery '+esc(n.battery)+'%':''}${n.hops!=null?'<br>'+esc(n.hops)+' hop'+(n.hops==1?'':'s')+' from the gateway':''}${nb.length?'<br>Hears: '+nb.map(esc).join(', '):''}`);
+    m.bindPopup(`${isGw?'<small style="color:#3fd17c;font-weight:700">OUR GATEWAY</small><br>':''}<b>${esc(n.long||n.id)}</b> <span class="muted">${esc(n.short||'')}</span><br><small>${esc(n.id)}</small><br>${n.hw?esc(n.hw)+'<br>':''}${n.role?'Role: '+esc(n.role)+'<br>':''}Last heard ${esc(ago(n.heard))}${n.battery!=null?'<br>Battery '+esc(n.battery)+'%':''}${n.hops!=null?'<br>'+esc(n.hops)+' hop'+(n.hops==1?'':'s')+' from the gateway':''}${nb.length?'<br>Hears: '+nb.map(esc).join(', '):''}${n.approx?'<br><small>'+(isGw?'Approximate spot (town center).':'No location shared, so it\'s shown near the gateway that hears it.')+'</small>':''}`);
     markers[n.id]=m;
   }
   const on=nodes.filter(n=>Date.now()-n.heard<2*36e5).length;
-  $('#s_on').textContent=on;$('#s_links').textContent=links.length;$('#s_pk').textContent=packets.length;
+  $('#s_on').textContent=on;$('#s_links').textContent=links.length;$('#s_pk').textContent=pkCount.toLocaleString();
   renderNodes();renderFeed();
 }
 function renderNodes(){
@@ -125,7 +133,7 @@ function renderNodes(){
   $('#nodes').innerHTML=list.map(n=>`<button data-id="${esc(n.id)}"><span><i class="dot" style="background:${color(n)};width:9px;height:9px;margin-right:6px"></i>${esc(n.long||n.id)}</span><small>${esc(ago(n.heard))}</small></button>`).join('')||'<div class="muted">No nodes yet.</div>';
 }
 function renderFeed(){
-  const list=packets.slice(0,15);
+  const list=packets.filter(p=>!(gw&&p.from===gw.id&&p.kind==='TELEMETRY_APP')).slice(0,15);
   $('#feed').innerHTML=list.length?list.map(p=>`<div><b>${esc(nm(p.from))}</b> ${esc(KIND[p.kind]||'sent a packet')}${p.hops!=null?` · ${esc(p.hops)} hop${p.hops==1?'':'s'}`:''}<br><small>${esc(ago(p.at))}</small></div>`).join(''):'<div class="muted">Quiet right now.</div>';
 }
 $('#q').addEventListener('input',renderNodes);
@@ -134,8 +142,10 @@ $('#nodes').addEventListener('click',e=>{const b=e.target.closest('[data-id]');c
 function animate(p){
   const o=pos(p.from);
   if(o){const ic=L.divIcon({className:'',html:'<div class="ring"></div><div class="ring" style="animation-delay:.5s"></div>',iconSize:[0,0]});const r=L.marker(o,{icon:ic,interactive:false,keyboard:false}).addTo(hopLayer);setTimeout(()=>hopLayer.removeLayer(r),3000)}
-  const path=(p.path||[]).map(pos).filter(Boolean);
-  if(path.length>1){const line=L.polyline(path,{color:'#ff3b3b',weight:3,opacity:.9}).addTo(hopLayer);let op=.9;const t=setInterval(()=>{op-=.06;if(op<=0){clearInterval(t);hopLayer.removeLayer(line)}else line.setStyle({opacity:op})},250)}
+  let path=(p.path||[]).map(pos).filter(Boolean);
+  const toGw=path.length<2&&gw&&p.from!==gw.id&&o&&pos(gw.id);
+  if(toGw)path=[o,pos(gw.id)];
+  if(path.length>1){const line=L.polyline(path,Object.assign({color:'#ff3b3b',weight:3,opacity:.9},toGw&&p.hops>0?{dashArray:'4 7'}:{})).addTo(hopLayer);let op=.9;const t=setInterval(()=>{op-=.06;if(op<=0){clearInterval(t);hopLayer.removeLayer(line)}else line.setStyle({opacity:op})},250)}
 }
 
 /* ---- data from Supabase ---- */
@@ -143,13 +153,33 @@ async function get(table,qs){
   const r=await fetch(`${C.SUPABASE_URL.replace(/\/$/,'')}/rest/v1/${table}?${qs}`,{headers:Object.assign({apikey:C.SUPABASE_ANON_KEY},C.SUPABASE_ANON_KEY.startsWith('eyJ')?{Authorization:'Bearer '+C.SUPABASE_ANON_KEY}:{})});
   if(!r.ok)throw new Error(table+' '+r.status);return r.json();
 }
+async function count(table,qs){
+  const r=await fetch(`${C.SUPABASE_URL.replace(/\/$/,'')}/rest/v1/${table}?select=id&limit=1&${qs}`,{headers:Object.assign({apikey:C.SUPABASE_ANON_KEY,Prefer:'count=exact'},C.SUPABASE_ANON_KEY.startsWith('eyJ')?{Authorization:'Bearer '+C.SUPABASE_ANON_KEY}:{})});
+  if(!r.ok)throw new Error('count '+r.status);
+  const cr=r.headers.get('content-range')||'';const n=+cr.split('/')[1];if(isNaN(n))throw new Error('no count');return n;
+}
 async function load(){
   try{
     const since=new Date(Date.now()-864e5).toISOString(),lsince=new Date(Date.now()-3*864e5).toISOString();
     const [n,l,p]=await Promise.all([get('nodes','select=*&limit=1000'),get('links',`select=*&updated_at=gte.${lsince}&limit=3000`),get('packets',`select=*&at=gte.${since}&order=at.desc&limit=400`)]);
     nodes=n.map(x=>({id:String(x.id),long:x.long_name,short:x.short_name,hw:x.hw,role:x.role,lat:x.lat!=null?rnd(+x.lat):null,lon:x.lon!=null?rnd(+x.lon):null,battery:x.battery,hops:x.hops_away,heard:Date.parse(x.last_heard||x.updated_at)||0}));
     links=l.map(x=>({a:String(x.a),b:String(x.b)}));
+    gw=nodes.find(x=>x.short===C.GATEWAY_SHORT)||null;
+    if(gw&&gw.lat==null&&C.GATEWAY_POS){gw.lat=C.GATEWAY_POS[0];gw.lon=C.GATEWAY_POS[1];gw.approx=true}
+    if(gw){
+      const g=[gw.lat,gw.lon];
+      for(const x of nodes){if(x===gw||x.lat!=null)continue;
+        if(Date.now()-x.heard>7*864e5)continue;            // only place recent ones
+        const r=(x.hops===0?0.04:0.075)+(hash(x.id)%10)*0.003, ang=(hash(x.id+'a')%360)*Math.PI/180;
+        x.lat=g[0]+r*Math.sin(ang);x.lon=g[1]+r*1.35*Math.cos(ang);x.approx=true}
+      const key=(a,b)=>[a,b].sort().join('|'),have=new Set(links.map(k=>key(k.a,k.b)));
+      const addDirect=id=>{if(id===gw.id)return;const k=key(id,gw.id);if(have.has(k))return;have.add(k);links.push({a:gw.id,b:id,direct:true})};
+      nodes.filter(x=>x.hops===0&&Date.now()-x.heard<864e5).forEach(x=>addDirect(x.id));
+    }
     packets=p.map(x=>({id:String(x.id),from:String(x.from_id),kind:x.kind,hops:x.hops,path:Array.isArray(x.path)?x.path.map(String):[],at:Date.parse(x.at)||0}));
+    if(gw){const key=(a,b)=>[a,b].sort().join('|'),have=new Set(links.map(k=>key(k.a,k.b)));
+      for(const x of packets)if(x.hops===0&&x.from!==gw.id&&nodes.some(n=>n.id===x.from)&&!have.has(key(x.from,gw.id))){have.add(key(x.from,gw.id));links.push({a:gw.id,b:x.from,direct:true})}}
+    try{pkCount=await count('packets',`at=gte.${since}`+(gw?`&from_id=neq.${encodeURIComponent(gw.id)}`:''))}catch(e){pkCount=packets.length}
     $('#notice').innerHTML='';
     draw();
     const fresh=packets.filter(x=>!seen.has(x.id));fresh.forEach(x=>seen.add(x.id));
@@ -170,11 +200,12 @@ function demo(){
   packets=[];draw();
   setInterval(()=>{const f=nodes[Math.floor(Math.random()*nodes.length)];const path=walk(f.id,1+Math.floor(Math.random()*3));
     const p={id:'p'+Date.now(),from:f.id,kind:kinds[Math.floor(Math.random()*kinds.length)],hops:path.length-1,path,at:Date.now()};
-    f.heard=Date.now();packets.unshift(p);packets=packets.slice(0,200);draw();animate(p)},2600);
+    f.heard=Date.now();packets.unshift(p);pkCount=packets.length;packets=packets.slice(0,200);draw();animate(p)},2600);
 }
 
 if(DEMO)demo();else{load();setInterval(load,Math.max(5,+C.REFRESH_SECONDS||15)*1000)}
 })();
 </script>
+<script data-goatcounter="https://tricountymesh.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
