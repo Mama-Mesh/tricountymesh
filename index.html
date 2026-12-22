@@ -245,8 +245,14 @@ nav a.l.on{color:var(--org)}
 .townpick input,.alform .ck input{width:auto;min-height:0}
 .alform .ck{display:flex;gap:8px;align-items:center;font-weight:600}
 .adminlink{background:none;border:0;color:#a9c4b3;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0;margin-top:12px}
-.ticker{position:sticky;top:var(--navh,57px);z-index:4;display:flex;align-items:stretch;background:#10251a;color:#eaf3ec;font-weight:700;font-size:15px;overflow:hidden;border-bottom:1px solid #2c5a40}
-.ticker.warn{background:#b3261e;border-color:#8f1d17}.ticker.watch{background:#7a5a00;border-color:#5e4500}
+.ticker{position:relative;display:flex;align-items:stretch;background:#166534;color:#fff;font-weight:700;font-size:15px;overflow:hidden;border-bottom:1px solid #2c5a40}
+.ticker.t-red{background:#c8102e;border-color:#8f0b20}.ticker.t-orange{background:#e8590c;border-color:#b34406}
+.ticker.t-yellow{background:#ffd400;color:#1b1400;border-color:#d1ad00}.ticker.t-blue{background:#1d5fae;border-color:#174a87}
+.ticker .ti .pill{display:inline-block;font:800 12px Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-right:7px;vertical-align:1px;border:1.5px solid rgba(255,255,255,.7)}
+.ticker .ti .pill{background:#fff;border:0}
+.pill.red{color:#c8102e}.pill.orange{color:#c2410c}.pill.yellow{background:#1b1400!important;color:#ffd400}.pill.blue{color:#1d5fae}
+.al.nws.red{border-left-color:#ff3b3b;background:#3a1a14}.al.nws.orange{border-left-color:#ff7a1a;background:#3a2414}.al.nws.yellow{border-left-color:#ffd400}.al.nws.blue{border-left-color:#5aa8ff}
+.al.nws.red .lv{background:#c8102e}.al.nws.orange .lv{background:#e8590c;color:#fff}.al.nws.yellow .lv{background:#ffd400;color:#1b1400}.al.nws.blue .lv{background:#1d5fae;color:#fff}
 .ticker .lbl{flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;background:rgba(0,0,0,.25);font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
 .ticker .vp{flex:1;overflow:hidden;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
 .ticker .track>*{flex:none;min-width:max-content}
@@ -770,7 +776,6 @@ function townInfo(t){
 mapSvg.addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)townInfo(g.dataset.t)});
 mapSvg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.pin')){e.preventDefault();townInfo(e.target.closest('.pin').dataset.t)}});
 const mapRO=new ResizeObserver(drawMap);mapRO.observe(mapSvg);
-new ResizeObserver(()=>document.documentElement.style.setProperty('--navh',document.querySelector('nav').offsetHeight+'px')).observe(document.querySelector('nav'));
 coverage();passport();board();drawMap();
 
 const DISCORD='';
@@ -1100,6 +1105,10 @@ const NB_URL='https://vtujxyxlnpomgongkoxr.supabase.co',NB_KEY='sb_publishable_L
 let sb=null,alerts=[],isAdmin=false,nws=[];
 /* National Weather Service alerts for the three counties (free, no key) */
 const NWS_POINTS=[['Sidney',42.315,-75.392],['Walton',42.169,-75.129],['Delhi',42.278,-74.916],['Hancock',41.954,-75.281],['Norwich',42.531,-75.524],['Oxford',42.442,-75.598],['Sherburne',42.678,-75.498],['Oneonta',42.453,-75.064],['Cooperstown',42.700,-74.924],['Richfield Springs',42.853,-74.986]];
+/* Colors like TV weather: red = warnings & dangerous watches, orange = watches, yellow = advisories, blue = statements */
+const tone=ev=>{ev=String(ev||'');if(/warning|emergency/i.test(ev)||(/watch/i.test(ev)&&/flood|tornado|thunderstorm|hurricane|tropical/i.test(ev)))return 'red';if(/watch/i.test(ev))return 'orange';if(/advisory/i.test(ev))return 'yellow';return 'blue'};
+const kindLbl=ev=>/emergency/i.test(ev)?'Emergency':/warning/i.test(ev)?'Warning':/watch/i.test(ev)?'Watch':/advisory/i.test(ev)?'Advisory':'Info';
+const TONE_LBL={red:'Warning',orange:'Watch',yellow:'Advisory',blue:'Info'},TONE_RANK={red:0,orange:1,yellow:2,blue:3};
 const OUR_COUNTIES=/\b(Delaware|Chenango|Otsego)\b/i;
 async function loadNWS(){
   const got=new Map();
@@ -1113,7 +1122,7 @@ async function loadNWS(){
   if(!got.size&&nws.length&&!navigator.onLine)return;
   nws=[...got.values()].map(e=>{const ev=e.event;const level=/warning|emergency/i.test(ev)?'Urgent':/watch/i.test(ev)?'Watch':'Info';
     const counties=[...new Set((e.area.match(/[^;]+/g)||[]).map(x=>x.trim()).filter(x=>OUR_COUNTIES.test(x)))];
-    return {...e,level,where:counties.length?counties.join(', '):[...e.towns].join(', ')}});
+    return {...e,level,tone:tone(ev),where:counties.length?counties.join(', '):[...e.towns].join(', ')}});
   renderAlerts();
 }
 const fmtWhen=t=>new Date(t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
@@ -1123,19 +1132,19 @@ function renderAlerts(){
   const list=alerts.filter(a=>!a.expires_at||Date.parse(a.expires_at)>now).sort((a,b)=>(LV[a.level]-LV[b.level])||(Date.parse(b.created_at)-Date.parse(a.created_at)));
   $('#alerts').innerHTML=list.length?list.map(a=>{const tw=(a.towns||[]);const where=tw.includes('All three counties')?'All three counties':tw.map(shortName).join(', ');
     return `<article class="al ${esc(a.level)}"><div class="top"><span class="lv">${esc(a.level)}</span><span class="kd">${esc(a.kind)}</span></div><h4>${esc(a.title)}</h4>${a.details?`<p>${esc(a.details)}</p>`:''}${where?`<div class="meta">📍 ${esc(where)}</div>`:''}<div class="meta">Posted ${esc(ago(Date.parse(a.created_at)))}${a.expires_at?` · until ${esc(fmtWhen(Date.parse(a.expires_at)))}`:''}${a.link&&/^https:\/\//.test(a.link)?` · <a href="${esc(a.link)}" target="_blank" rel="noopener">Source</a>`:''}</div>${isAdmin?`<button class="del" data-del="${esc(a.id)}">Delete</button>`:''}</article>`}).join(''):'<div class="emptyb">No alerts right now. Watch this spot when storms roll in.</div>';
-  const nwsCards=nws.slice().sort((a,b)=>LV[a.level]-LV[b.level]).map(a=>`<article class="al nws ${esc(a.level)}"><div class="top"><span class="lv">${esc(a.level)}</span><span class="kd">National Weather Service</span></div><h4>${esc(a.event)}</h4>${a.headline?`<p>${esc(a.headline)}</p>`:''}${a.desc?`<details><summary class="meta" style="cursor:pointer">Full details</summary><p>${esc(a.desc)}${a.instr?'\n\n'+esc(a.instr):''}</p></details>`:''}<div class="meta">📍 ${esc(a.where)}${a.ends?` · until ${esc(fmtWhen(Date.parse(a.ends)))}`:''}</div></article>`).join('');
+  const nwsCards=nws.slice().sort((a,b)=>TONE_RANK[a.tone]-TONE_RANK[b.tone]).map(a=>`<article class="al nws ${esc(a.tone)}"><div class="top"><span class="lv">${esc(kindLbl(a.event))}</span><span class="kd">National Weather Service</span></div><h4>${esc(a.event)}</h4>${a.headline?`<p>${esc(a.headline)}</p>`:''}${a.desc?`<details><summary class="meta" style="cursor:pointer">Full details</summary><p>${esc(a.desc)}${a.instr?'\n\n'+esc(a.instr):''}</p></details>`:''}<div class="meta">📍 ${esc(a.where)}${a.ends?` · until ${esc(fmtWhen(Date.parse(a.ends)))}`:''}</div></article>`).join('');
   if(nwsCards)$('#alerts').innerHTML=nwsCards+(list.length?$('#alerts').innerHTML:'');
   ticker(list);
 }
 function ticker(mine){
   const tk=$('#ticker'),tr=$('#tk_track');
-  const items=[...nws.map(a=>({lv:a.level,html:`<b>${esc(a.event)}</b> <small>· ${esc(a.where)}${a.ends?' · until '+esc(fmtWhen(Date.parse(a.ends))):''}</small>`})),
-    ...mine.filter(a=>a.level!=='Info').map(a=>({lv:a.level,html:`<b>${esc(a.kind)}: ${esc(a.title)}</b>${(a.towns||[]).length?` <small>· ${esc((a.towns.includes('All three counties')?['All three counties']:a.towns.map(shortName)).join(', '))}</small>`:''}`}))]
-    .sort((a,b)=>LV[a.lv]-LV[b.lv]);
-  tk.hidden=false;tk.classList.remove('warn','watch','moving');
+  const items=[...nws.map(a=>({t:a.tone,html:`<span class="pill ${a.tone}">${kindLbl(a.event)}</span><b>${esc(a.event)}</b> <small>· ${esc(a.where)}${a.ends?' · until '+esc(fmtWhen(Date.parse(a.ends))):''}</small>`})),
+    ...mine.filter(a=>a.level!=='Info').map(a=>{const t=a.level==='Urgent'?'red':'orange';return {t,html:`<span class="pill ${t}">${a.level==='Urgent'?'Urgent':'Watch'}</span><b>${esc(a.kind)}: ${esc(a.title)}</b>${(a.towns||[]).length?` <small>· ${esc((a.towns.includes('All three counties')?['All three counties']:a.towns.map(shortName)).join(', '))}</small>`:''}`}})]
+    .sort((a,b)=>TONE_RANK[a.t]-TONE_RANK[b.t]);
+  tk.hidden=false;tk.classList.remove('t-red','t-orange','t-yellow','t-blue','moving');
   if(!items.length){$('#tk_lbl').textContent='☀️ Weather';tr.innerHTML='<span class="ti">No weather alerts for Delaware, Chenango or Otsego counties right now.</span>';tr.style.removeProperty('--dur');return}
-  tk.classList.add(items[0].lv==='Urgent'?'warn':items[0].lv==='Watch'?'watch':'x');
-  $('#tk_lbl').textContent=items[0].lv==='Urgent'?'⚠️ Warning':items[0].lv==='Watch'?'⚠️ Watch':'ℹ️ Alerts';
+  const top=items[0].t;tk.classList.add('t-'+top);
+  $('#tk_lbl').textContent={red:'⚠️ Warning',orange:'⚠️ Watch',yellow:'⚠️ Advisory',blue:'ℹ️ Weather'}[top];
   const one=items.map(i=>`<a class="ti" href="#checkin">${i.html}</a>`).join('<span aria-hidden="true">•</span>');
   tr.innerHTML=one+'<span aria-hidden="true">•</span>'+one.replace(/class="ti"/g,'class="ti" aria-hidden="true" tabindex="-1"');
   tk.classList.add('moving');
