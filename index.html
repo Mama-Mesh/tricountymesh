@@ -225,51 +225,6 @@ nav a.l.on{color:var(--org)}
 .soon{border-style:dashed}
 @media(max-width:860px){.cgrid,.board2,.prof{grid-template-columns:1fr}.side{position:static;order:2}}
 @media(max-width:700px){nav .wrap{flex-wrap:nowrap;overflow-x:auto;gap:18px;scrollbar-width:none}nav .wrap::-webkit-scrollbar{display:none}nav a.l{white-space:nowrap;flex:none}.logo{font-size:20px;flex:none}}
-.alerts{display:grid;gap:10px}
-.al{background:#173f2a;border-radius:12px;padding:12px 14px;border-left:5px solid #7cc49a;display:grid;gap:5px}
-.al.Watch{border-left-color:#e0a400}.al.Urgent{border-left-color:#ff3b3b;background:#3a1a14}
-.al .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.al .lv{font-weight:800;font-size:12px;padding:2px 9px;border-radius:999px;background:#2f7a52;color:#fff;text-transform:uppercase;letter-spacing:.04em}
-.al.Watch .lv{background:#e0a400;color:#1b1400}.al.Urgent .lv{background:#ff3b3b}
-.al .kd{font-size:13px;font-weight:700;color:#cfe3d6}
-.al h4{margin:0;font:800 21px/1.15 'Barlow Condensed',sans-serif;color:#fff}
-.al p{margin:0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;color:#eaf3ec}
-.al .meta{font-size:13px;color:#a9c4b3}
-.al a{color:#ffb38f}
-.al .del{justify-self:start;background:none;border:0;color:#ffb38f;font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0}
-.alform{display:grid;gap:12px;background:#173f2a;border:1.5px solid #2c5a40;border-radius:14px;padding:16px;margin-top:14px}
-.crier textarea{background:#10251a;color:#eaf3ec;border-color:#2c5a40}
-.townpick{max-height:220px;overflow-y:auto;border:1.5px solid #2c5a40;border-radius:10px;padding:8px 10px;background:#10251a;display:grid;gap:2px}
-.townpick b{font-size:13px;color:#a9c4b3;margin-top:6px}
-.townpick label{display:flex;gap:8px;align-items:center;font-weight:500;font-size:15px}
-.townpick input,.alform .ck input{width:auto;min-height:0}
-.alform .ck{display:flex;gap:8px;align-items:center;font-weight:600}
-.adminlink{background:none;border:0;color:#a9c4b3;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0;margin-top:12px}
-.ticker{position:relative;display:flex;align-items:stretch;background:#166534;color:#fff;font-weight:700;font-size:15px;overflow:hidden;border-bottom:1px solid #2c5a40}
-.ticker .temp{flex:none;display:flex;align-items:center;gap:6px;padding:0 6px 0 12px;background:rgba(0,0,0,.25);white-space:nowrap;font-size:15px}
-.ticker .temp b{font:800 19px/1 'Barlow Condensed',sans-serif}
-.ticker .temp small{font-weight:600;opacity:.9;font-size:13px}
-.ticker .temp button{background:none;border:0;cursor:pointer;font-size:16px;padding:6px;border-radius:8px;line-height:1}
-.ticker .temp button:hover{background:rgba(255,255,255,.18)}
-@media(max-width:600px){.ticker .temp small.fc{display:none}.ticker .lbl{padding:9px 10px}}
-.ticker.t-red{background:#c8102e;border-color:#8f0b20}.ticker.t-orange{background:#e8590c;border-color:#b34406}
-.ticker.t-yellow{background:#ffd400;color:#1b1400;border-color:#d1ad00}.ticker.t-blue{background:#1d5fae;border-color:#174a87}
-.ticker .ti .pill{display:inline-block;font:800 12px Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-right:7px;vertical-align:1px;border:1.5px solid rgba(255,255,255,.7)}
-.ticker .ti .pill{background:#fff;border:0}
-.pill.red{color:#c8102e}.pill.orange{color:#c2410c}.pill.yellow{background:#1b1400!important;color:#ffd400}.pill.blue{color:#1d5fae}
-.al.nws.red{border-left-color:#ff3b3b;background:#3a1a14}.al.nws.orange{border-left-color:#ff7a1a;background:#3a2414}.al.nws.yellow{border-left-color:#ffd400}.al.nws.blue{border-left-color:#5aa8ff}
-.al.nws.red .lv{background:#c8102e}.al.nws.orange .lv{background:#e8590c;color:#fff}.al.nws.yellow .lv{background:#ffd400;color:#1b1400}.al.nws.blue .lv{background:#1d5fae;color:#fff}
-.ticker .lbl{flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;background:rgba(0,0,0,.25);font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
-.ticker .vp{flex:1;overflow:hidden;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
-.ticker .track>*{flex:none;min-width:max-content}
-.ticker .track{flex:none;min-width:max-content;display:inline-flex;gap:48px;white-space:nowrap;padding-left:24px;will-change:transform}
-.ticker.moving .track{animation:tick var(--dur,40s) linear infinite}
-.ticker:hover .track,.ticker:focus-within .track{animation-play-state:paused}
-@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.ticker a{color:inherit;text-decoration:none}.ticker a:hover{text-decoration:underline}
-.ticker .ti b{font-weight:800}.ticker .ti small{font-weight:600;opacity:.85;font-size:14px}
-@media(prefers-reduced-motion:reduce){.ticker.moving .track{animation:none}.ticker .vp{overflow-x:auto}}
-.al.nws .kd::before{content:'🌩 '}
 .liveframe{display:grid;gap:12px;justify-items:start;margin-bottom:22px}.liveframe iframe{width:100%;height:clamp(460px,70vh,720px);border:1.5px solid var(--line);border-radius:14px;background:#0b1510}
 </style>
 </head>
@@ -278,7 +233,6 @@ nav a.l.on{color:var(--org)}
   <a class="logo" href="#home"><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M1 28C5 20 9 17 13 19C15 13 19 9 23 12C27 10 31 16 33 28Z" fill="#2c6145"/><path d="M1 28C6 23 10 22 14 24C18 20 24 19 33 28Z" fill="#1d4d34"/><path d="M12 9a7 7 0 0 1 10 0M9 6a11 11 0 0 1 16 0" fill="none" stroke="#ff6a2b" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="13" r="3" fill="#ff6a2b"/></svg>Tri-County Mesh</a>
   <a class="l" href="#home">Home</a><a class="l" href="live.html" style="color:var(--org)">Live map</a><a class="l" href="#start">Start</a><a class="l" href="#meshtastic">Meshtastic</a><a class="l" href="#meshcore">MeshCore</a><a class="l" href="#board">Board</a><a class="l" href="#chat">Chat</a><a class="l" href="#photos">Photos</a><a class="l" href="#community">Community</a><a class="l" href="#news">News</a><a class="l" href="#guides">Guides</a><a class="l" href="#services">Help</a>
 </div></nav>
-<div class="ticker" id="ticker" role="region" aria-label="Weather alerts" hidden><span class="lbl" id="tk_lbl">⚠️ Alerts</span><div class="vp"><div class="track" id="tk_track"></div></div><div class="temp" id="tk_temp" hidden><span id="tk_tv" title=""></span></div></div>
 
 <header class="hero" id="top" data-v="home">
   <svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -491,7 +445,7 @@ nav a.l.on{color:var(--org)}
     <p class="lead">When the power's out or the river's up, let neighbors know you're okay. On the mesh, send <b>OK</b> and your town on our Tri-County channel. When the internet is up, you can check in here too.</p>
     <form class="f" id="cf">
       <div class="row2">
-        <label>Handle<input id="c_h" maxlength="39" required placeholder="Your handle"></label>
+        <label>Handle<input id="c_h" maxlength="39" required placeholder="TCHL"></label>
         <label>Town<select id="c_town" required></select></label>
       </div>
       <div class="seg" role="radiogroup" aria-label="Status">
@@ -507,36 +461,10 @@ nav a.l.on{color:var(--org)}
   <div>
     <h3 class="boardh">Latest check-ins</h3>
     <div id="board" class="board"></div>
-    <h3 class="boardh" style="margin-top:26px">Alerts &amp; local news</h3>
-    <p class="note" style="color:#c9dccf;margin-top:0">Flood warnings, road closures, outages and shelters around Delaware, Chenango and Otsego counties.</p>
-    <div id="alerts" class="alerts"><div class="emptyb">No alerts right now.</div></div>
-    <form id="af" class="alform" hidden>
-      <b style="font-size:18px">Post an alert</b>
-      <div class="row2">
-        <label>Type<select id="a_kind"><option>Flood warning</option><option>Road closure</option><option>Power outage</option><option>Weather</option><option>Shelter open</option><option>Water / boil notice</option><option>Mesh network</option><option>General</option></select></label>
-        <label>How serious<select id="a_level"><option value="Info">Info</option><option value="Watch">Watch</option><option value="Urgent">Urgent (red, shows on every page)</option></select></label>
-      </div>
-      <label>Headline<input id="a_title" maxlength="120" required placeholder="Route 7 closed between Sidney and Unadilla"></label>
-      <label>Details<textarea id="a_details" rows="4" maxlength="2000" placeholder="What's happening, where, detours, what to do, when it should clear."></textarea></label>
-      <div><b style="display:block;margin-bottom:6px;font-size:15px">Towns affected</b>
-        <label class="ck" style="margin-bottom:6px"><input type="checkbox" id="a_all"> All three counties</label>
-        <div class="townpick" id="a_towns"></div></div>
-      <div class="row2">
-        <label>Source link<input id="a_link" type="url" maxlength="300" placeholder="https://weather.gov/…"><small>Optional: NWS, NYSEG, county page</small></label>
-        <label>Hide it after<select id="a_exp"><option value="6">6 hours</option><option value="12">12 hours</option><option value="24" selected>1 day</option><option value="72">3 days</option><option value="168">1 week</option><option value="0">Keep until I delete it</option></select></label>
-      </div>
-      <div class="btns"><button class="btn o" type="submit">Post alert</button><button class="btn" type="button" id="a_out" style="border-color:#2c5a40;color:#eaf3ec">Sign out</button></div>
-      <div class="status" id="ast" role="status"></div>
-    </form>
-    <form id="alogin" class="alform" hidden>
-      <b style="font-size:18px">Admin sign in</b>
-      <p class="note" style="margin:0;color:#c9dccf">Use your NodeBook email and password.</p>
-      <label>Email<input id="al_email" type="email" autocomplete="username" required></label>
-      <label>Password<input id="al_pw" type="password" autocomplete="current-password" required></label>
-      <div class="btns"><button class="btn o" type="submit">Sign in</button></div>
-      <div class="status" id="alst" role="status"></div>
-    </form>
-    <button class="adminlink" id="adminbtn" type="button">Admin</button>
+    <h3 class="boardh" style="margin-top:26px">Local News</h3>
+    <p class="note" style="color:#c9dccf;margin-top:0">Road closures, flood warnings and outages from around Delaware, Chenango and Otsego counties.</p>
+    <div id="bulletins" class="board"></div>
+    <form id="bf" class="bf" hidden><input id="b_txt" maxlength="200" aria-label="New bulletin" placeholder="Post local news"><button class="btn o" type="submit">Post</button></form>
   </div>
 </div></section>
 
@@ -650,7 +578,7 @@ nav a.l.on{color:var(--org)}
     <p class="lead">Add your device to the coverage board. A handle is enough. No real names, no addresses.</p>
     <form class="f" id="jf">
       <div class="row2">
-        <label>Handle<input id="f_h" maxlength="39" required placeholder="Your handle"><small>Your short or long name from the app</small></label>
+        <label>Handle<input id="f_h" maxlength="39" required placeholder="TCHL"><small>Your short or long name from the app</small></label>
         <label>Town<select id="f_town" required></select></label>
       </div>
       <label>How you connect<select id="f_cx"><option value="rf">Off-grid (radio only)</option><option value="mqtt">MQTT (internet-linked)</option><option value="both">Both: radio plus MQTT gateway</option></select></label>
@@ -702,7 +630,6 @@ nav a.l.on{color:var(--org)}
   <div>Meshtastic® is a registered trademark of Meshtastic LLC. Tri-County Mesh is an independent local group.</div>
 </div></footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -739,6 +666,8 @@ function passport(){
 function board(){
   const list=checkins.slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,8);
   $('#board').innerHTML=list.length?list.map(c=>`<div class="ci"><span class="st ${c.status==='Need help'?'help':''}">${esc(c.status==='Need help'?'Need help':'OK')}</span><p><b>${esc(c.handle)}</b>, ${esc(c.town)}${c.note?' · '+esc(c.note):''}</p><span class="tm">${ago(c.at||0)}</span></div>`).join(''):'<div class="emptyb">No check-ins yet. When a storm hits, this is where neighbors show up.</div>';
+  const bl=bulletins.slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,6);
+  $('#bulletins').innerHTML=bl.length?bl.map(b=>`<div class="ci bl"><p>${esc(b.text)}</p><span class="tm">${ago(b.at||0)}</span></div>`).join(''):'<div class="emptyb">No local news right now.</div>';
 }
 function coverage(){
   const count={};for(const m of members){if(ALL.includes(m.town))count[m.town]=(count[m.town]||0)+1}
@@ -1089,135 +1018,20 @@ $('#rf').addEventListener('submit',async e=>{
 
 $('#cf').addEventListener('submit',async e=>{
   e.preventDefault();const st=$('#cst');
+  if(!db||!uid){st.textContent='Check-ins are not available in this view.';return}
   const town=$('#c_town').value;if(!ALL.includes(town)){st.textContent='Pick your town.';return}
-  if(!db||!uid){
-    if(!sb){st.textContent='Check-ins can\'t connect right now. Try again in a moment.';return}
-    const row={handle:$('#c_h').value.trim().slice(0,39),town,status:document.querySelector('input[name=c_st]:checked').value,note:$('#c_note').value.trim().slice(0,120)||null};
-    if(!row.handle){st.textContent='Add your handle.';return}
-    st.textContent='Checking in…';
-    const {error}=await sb.from('mesh_checkins').insert(row);
-    if(error){st.textContent='Could not check in. Try again in a moment.';return}
-    try{localStorage.setItem('tcm_ci',JSON.stringify({h:row.handle,t:town}))}catch(e){}
-    st.textContent='Checked in. Stay safe.';$('#c_note').value='';loadCheckins();return}
   const body={handle:$('#c_h').value.trim().slice(0,39),town,status:document.querySelector('input[name=c_st]:checked').value,note:$('#c_note').value.trim().slice(0,120),at:Date.now()};
   st.textContent='Checking in…';
   try{await db.doc('checkins/'+uid).set(body);st.textContent='Checked in. Stay safe.';$('#c_note').value=''}
   catch(err){st.textContent=err?.code==='invalid_argument'?'Ask the owner for Contributor access to check in.':'Could not check in. Try again in a moment.'}
 });
+$('#bf').addEventListener('submit',async e=>{
+  e.preventDefault();const t=$('#b_txt').value.trim().slice(0,200);if(!t||!db||!canPost)return;
+  try{await db.collection('bulletins').add({text:t,at:Date.now()});$('#b_txt').value=''}catch(err){}
+});
 
 
 const NB_URL='https://vtujxyxlnpomgongkoxr.supabase.co',NB_KEY='sb_publishable_LC4ICrdknBERLwTPh14KhQ_9ZNlK-G4';
-/* ===== Alerts and check-ins (Supabase) ===== */
-let sb=null,alerts=[],isAdmin=false,nws=[];
-/* National Weather Service alerts for the three counties (free, no key) */
-const NWS_POINTS=[['Sidney',42.315,-75.392],['Walton',42.169,-75.129],['Delhi',42.278,-74.916],['Hancock',41.954,-75.281],['Norwich',42.531,-75.524],['Oxford',42.442,-75.598],['Sherburne',42.678,-75.498],['Oneonta',42.453,-75.064],['Cooperstown',42.700,-74.924],['Richfield Springs',42.853,-74.986]];
-/* Colors like TV weather: red = warnings & dangerous watches, orange = watches, yellow = advisories, blue = statements */
-const tone=ev=>{ev=String(ev||'');if(/warning|emergency/i.test(ev)||(/watch/i.test(ev)&&/flood|tornado|thunderstorm|hurricane|tropical/i.test(ev)))return 'red';if(/watch/i.test(ev))return 'orange';if(/advisory/i.test(ev))return 'yellow';return 'blue'};
-const kindLbl=ev=>/emergency/i.test(ev)?'Emergency':/warning/i.test(ev)?'Warning':/watch/i.test(ev)?'Watch':/advisory/i.test(ev)?'Advisory':'Info';
-const TONE_LBL={red:'Warning',orange:'Watch',yellow:'Advisory',blue:'Info'},TONE_RANK={red:0,orange:1,yellow:2,blue:3};
-const OUR_COUNTIES=/\b(Delaware|Chenango|Otsego)\b/i;
-async function loadNWS(){
-  const got=new Map();
-  await Promise.allSettled(NWS_POINTS.map(async([n,la,lo])=>{
-    const r=await fetch(`https://api.weather.gov/alerts/active?point=${la},${lo}`,{headers:{Accept:'application/geo+json'}});
-    if(!r.ok)return;const j=await r.json();
-    for(const f of j.features||[]){const a=f.properties||{};if(!a.id||a.status!=='Actual')continue;
-      const e=got.get(a.id)||{id:a.id,event:a.event||'Weather alert',headline:a.headline||'',desc:a.description||'',instr:a.instruction||'',sev:a.severity||'',ends:a.ends||a.expires||null,sent:a.sent||a.effective,area:a.areaDesc||'',towns:new Set()};
-      e.towns.add(n);got.set(a.id,e)}
-  }));
-  if(!got.size&&nws.length&&!navigator.onLine)return;
-  nws=[...got.values()].map(e=>{const ev=e.event;const level=/warning|emergency/i.test(ev)?'Urgent':/watch/i.test(ev)?'Watch':'Info';
-    const counties=[...new Set((e.area.match(/[^;]+/g)||[]).map(x=>x.trim()).filter(x=>OUR_COUNTIES.test(x)))];
-    return {...e,level,tone:tone(ev),where:counties.length?counties.join(', '):[...e.towns].join(', ')}});
-  renderAlerts();
-}
-const fmtWhen=t=>new Date(t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-const LV={Urgent:0,Watch:1,Info:2};
-function renderAlerts(){
-  const now=Date.now();
-  const list=alerts.filter(a=>!a.expires_at||Date.parse(a.expires_at)>now).sort((a,b)=>(LV[a.level]-LV[b.level])||(Date.parse(b.created_at)-Date.parse(a.created_at)));
-  $('#alerts').innerHTML=list.length?list.map(a=>{const tw=(a.towns||[]);const where=tw.includes('All three counties')?'All three counties':tw.map(shortName).join(', ');
-    return `<article class="al ${esc(a.level)}"><div class="top"><span class="lv">${esc(a.level)}</span><span class="kd">${esc(a.kind)}</span></div><h4>${esc(a.title)}</h4>${a.details?`<p>${esc(a.details)}</p>`:''}${where?`<div class="meta">📍 ${esc(where)}</div>`:''}<div class="meta">Posted ${esc(ago(Date.parse(a.created_at)))}${a.expires_at?` · until ${esc(fmtWhen(Date.parse(a.expires_at)))}`:''}${a.link&&/^https:\/\//.test(a.link)?` · <a href="${esc(a.link)}" target="_blank" rel="noopener">Source</a>`:''}</div>${isAdmin?`<button class="del" data-del="${esc(a.id)}">Delete</button>`:''}</article>`}).join(''):'<div class="emptyb">No alerts right now. Watch this spot when storms roll in.</div>';
-  const nwsCards=nws.slice().sort((a,b)=>TONE_RANK[a.tone]-TONE_RANK[b.tone]).map(a=>`<article class="al nws ${esc(a.tone)}"><div class="top"><span class="lv">${esc(kindLbl(a.event))}</span><span class="kd">National Weather Service</span></div><h4>${esc(a.event)}</h4>${a.headline?`<p>${esc(a.headline)}</p>`:''}${a.desc?`<details><summary class="meta" style="cursor:pointer">Full details</summary><p>${esc(a.desc)}${a.instr?'\n\n'+esc(a.instr):''}</p></details>`:''}<div class="meta">📍 ${esc(a.where)}${a.ends?` · until ${esc(fmtWhen(Date.parse(a.ends)))}`:''}</div></article>`).join('');
-  if(nwsCards)$('#alerts').innerHTML=nwsCards+(list.length?$('#alerts').innerHTML:'');
-  ticker(list);
-}
-function ticker(mine){
-  const tk=$('#ticker'),tr=$('#tk_track');
-  const items=[...nws.map(a=>({t:a.tone,html:`<span class="pill ${a.tone}">${kindLbl(a.event)}</span><b>${esc(a.event)}</b> <small>· ${esc(a.where)}${a.ends?' · until '+esc(fmtWhen(Date.parse(a.ends))):''}</small>`})),
-    ...mine.filter(a=>a.level!=='Info').map(a=>{const t=a.level==='Urgent'?'red':'orange';return {t,html:`<span class="pill ${t}">${a.level==='Urgent'?'Urgent':'Watch'}</span><b>${esc(a.kind)}: ${esc(a.title)}</b>${(a.towns||[]).length?` <small>· ${esc((a.towns.includes('All three counties')?['All three counties']:a.towns.map(shortName)).join(', '))}</small>`:''}`}})]
-    .sort((a,b)=>TONE_RANK[a.t]-TONE_RANK[b.t]);
-  tk.hidden=false;tk.classList.remove('t-red','t-orange','t-yellow','t-blue','moving');
-  if(!items.length){$('#tk_lbl').textContent='☀️ Weather';tr.innerHTML='<span class="ti">No weather alerts for Delaware, Chenango or Otsego counties right now.</span>';tr.style.removeProperty('--dur');return}
-  const top=items[0].t;tk.classList.add('t-'+top);
-  $('#tk_lbl').textContent={red:'⚠️ Warning',orange:'⚠️ Watch',yellow:'⚠️ Advisory',blue:'ℹ️ Weather'}[top];
-  const one=items.map(i=>`<a class="ti" href="#checkin">${i.html}</a>`).join('<span aria-hidden="true">•</span>');
-  tr.innerHTML=one+'<span aria-hidden="true">•</span>'+one.replace(/class="ti"/g,'class="ti" aria-hidden="true" tabindex="-1"');
-  tk.classList.add('moving');
-  requestAnimationFrame(()=>{tk.style.setProperty('--dur',Math.max(18,tr.scrollWidth/2/70)+'s')});
-}
-/* Temperature for Sidney */
-const HOME_WX=[42.315,-75.392,'Sidney'];
-async function loadTemp(la,lo,fallbackName){
-  try{
-    la=Math.round(la*100)/100;lo=Math.round(lo*100)/100;
-    const pt=await (await fetch(`https://api.weather.gov/points/${la},${lo}`,{headers:{Accept:'application/geo+json'}})).json();
-    const url=pt?.properties?.forecastHourly;if(!url)throw 0;
-    const city=pt.properties.relativeLocation?.properties?.city||fallbackName||'';
-    const per=(await (await fetch(url,{headers:{Accept:'application/geo+json'}})).json())?.properties?.periods?.[0];if(!per)throw 0;
-    const deg=per.temperatureUnit==='C'?Math.round(per.temperature*9/5+32):per.temperature;
-    $('#tk_tv').innerHTML=`<b>${esc(deg)}°F</b> <small>${esc(city)}</small> <small class="fc">· ${esc(per.shortForecast||'')}</small>`;
-    $('#tk_tv').title=`${deg}°F in ${city}: ${per.shortForecast||''}`;
-    $('#tk_temp').hidden=false;$('#ticker').hidden=false;return true;
-  }catch(e){return false}
-}
-function startTemp(){loadTemp(...HOME_WX);setInterval(()=>loadTemp(...HOME_WX),20*60000)}
-async function loadAlerts(){if(!sb)return;const {data,error}=await sb.from('mesh_alerts').select('*').order('created_at',{ascending:false}).limit(50);if(!error)alerts=data||[];renderAlerts()}
-async function loadCheckins(){if(!sb)return;
-  const since=new Date(Date.now()-3*864e5).toISOString();
-  const {data,error}=await sb.from('mesh_checkins').select('*').gte('created_at',since).order('created_at',{ascending:false}).limit(100);
-  if(error)return;
-  const seenCI=new Set();checkins=[];
-  for(const r of data||[]){const k=(r.handle||'').toLowerCase()+'|'+r.town;if(seenCI.has(k))continue;seenCI.add(k);checkins.push({_id:'ci'+r.id,handle:r.handle,town:fixTown(r.town),status:r.status,note:r.note||'',at:Date.parse(r.created_at)||0})}
-  board();passport();liveFeed();drawMap();
-}
-async function checkAdmin(){
-  const {data:{session}}=await sb.auth.getSession();isAdmin=false;
-  if(session){const {data}=await sb.from('mesh_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();isAdmin=!!data}
-  $('#af').hidden=!isAdmin;$('#alogin').hidden=true;$('#adminbtn').hidden=isAdmin;
-  if(session&&!isAdmin){$('#alogin').hidden=false;$('#alst').textContent='You are signed in, but this account is not an admin yet. Run the setup SQL with this email.'}
-  renderAlerts();
-}
-$('#a_towns').innerHTML=COUNTIES.map(c=>`<b>${c.name} County</b>`+c.towns.map(t=>`<label><input type="checkbox" value="${esc(t)}">${esc(shortName(t))}</label>`).join('')).join('');
-$('#a_all').addEventListener('change',e=>{$('#a_towns').style.opacity=e.target.checked?.4:1;$('#a_towns').querySelectorAll('input').forEach(i=>i.disabled=e.target.checked)});
-$('#adminbtn').addEventListener('click',()=>{$('#alogin').hidden=!$('#alogin').hidden;if(!$('#alogin').hidden)$('#al_email').focus()});
-$('#alogin').addEventListener('submit',async e=>{e.preventDefault();const st=$('#alst');if(!sb){st.textContent='Can\'t connect right now.';return}
-  st.textContent='Signing in…';const {error}=await sb.auth.signInWithPassword({email:$('#al_email').value.trim(),password:$('#al_pw').value});
-  if(error){st.textContent='That email and password didn\'t match.';return}
-  $('#al_pw').value='';st.textContent='';await checkAdmin()});
-$('#a_out').addEventListener('click',async()=>{await sb.auth.signOut();await checkAdmin()});
-$('#af').addEventListener('submit',async e=>{e.preventDefault();const st=$('#ast');
-  const towns=$('#a_all').checked?['All three counties']:[...$('#a_towns').querySelectorAll('input:checked')].map(i=>i.value);
-  const hrs=+$('#a_exp').value,link=$('#a_link').value.trim();
-  if(link&&!/^https:\/\//.test(link)){st.textContent='Links need to start with https://';return}
-  const row={kind:$('#a_kind').value,level:$('#a_level').value,title:$('#a_title').value.trim().slice(0,120),details:$('#a_details').value.trim().slice(0,2000)||null,towns,link:link||null,expires_at:hrs?new Date(Date.now()+hrs*36e5).toISOString():null};
-  if(!row.title){st.textContent='Add a headline.';return}
-  st.textContent='Posting…';const {error}=await sb.from('mesh_alerts').insert(row);
-  if(error){st.textContent='Could not post it. Are you signed in as the admin?';return}
-  $('#af').reset();$('#a_towns').style.opacity=1;$('#a_towns').querySelectorAll('input').forEach(i=>i.disabled=false);st.textContent='Posted!';loadAlerts()});
-$('#alerts').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b||!isAdmin)return;
-  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete'}},3000);return}
-  const {error}=await sb.from('mesh_alerts').delete().eq('id',b.dataset.del);if(!error)loadAlerts()});
-function startSupa(){
-  try{ticker([])}catch(e){}
-  if(!window.supabase?.createClient){$('#alerts').innerHTML='<div class="emptyb">Alerts can\'t load right now. Refresh to try again.</div>';loadNWS();setInterval(loadNWS,300000);startTemp();return}
-  sb=window.supabase.createClient(NB_URL,NB_KEY);
-  try{const m=JSON.parse(localStorage.getItem('tcm_ci')||'null');if(m){$('#c_h').value=m.h||'';$('#c_town').value=m.t||''}}catch(e){}
-  loadAlerts();loadCheckins();checkAdmin();loadNWS();setInterval(loadNWS,300000);startTemp();
-  sb.auth.onAuthStateChange(()=>checkAdmin());
-  setInterval(()=>{loadAlerts();loadCheckins()},120000);
-}
-
 function townFromArea(a){a=String(a||'').toLowerCase().trim();if(!a)return '';
   let best='',len=0;for(const t of ALL){const names=[shortName(t)];const m=t.match(/\((.*)\)/);if(m)names.push(m[1]);
     for(const n of names){const k=n.toLowerCase();if((a===k||a.startsWith(k+' ')||a.startsWith(k+','))&&k.length>len){best=t;len=k.length}}}
@@ -1243,9 +1057,10 @@ async function nodeBookFeed(){
   const c=window.claude;
   db=c?.use?await c.use('db'):null;
   const user=c?.use?await c.use('user'):null;
-  if(!db){nodeBookFeed();startSupa();return}
+  if(!db){nodeBookFeed();return}
   try{uid=user?await user.id():null}catch(e){uid=null}
   try{canPost=user?.canEdit?!!(await user.canEdit()):false}catch(e){canPost=false}
+  $('#bf').hidden=!canPost;
   try{isOwner=user?.isOwner?!!(await user.isOwner()):canPost}catch(e){isOwner=canPost}
   try{assets=await c.use('assets')}catch(e){assets=null}
   for(const k of Object.keys(S))db.collection(k).limit(1000).onSnapshot(sn=>{S[k]=sn.docs.map(d=>({...d.data(),_id:d.id}));renderAll()},()=>{});

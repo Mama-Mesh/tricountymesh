@@ -44,6 +44,14 @@ input{width:100%;font:inherit;padding:9px 11px;border-radius:9px;border:1px soli
 .err{background:#3a1414;border:1px solid #7a2a2a;color:#ffc9c9;border-radius:10px;padding:10px 12px;font-size:14px}
 /* map marks */
 .nd{position:relative;width:14px;height:14px}
+.grp{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 15px/1 'Barlow Condensed',sans-serif;color:#0b1510;background:var(--c);border:2.5px solid #fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent),0 0 14px 4px var(--c);cursor:pointer}
+.grp.gw{border-color:#3fd17c}
+.glist{display:grid;gap:4px;margin-top:8px}
+.glist details{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.glist summary{cursor:pointer;display:flex;gap:8px;align-items:center;list-style:none}
+.glist summary::-webkit-details-marker{display:none}
+.glist summary .dot{width:10px;height:10px;flex:none}
+.glist .gi{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:14px}
 .nd .core{position:absolute;inset:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 12px 3px currentColor;background:currentColor}
 .nd.approx .core{background:transparent;border:2px dashed currentColor;box-shadow:none}
 .nd.gw{width:18px;height:18px;margin:-2px}.nd.gw .core{border-color:#3fd17c;box-shadow:0 0 0 4px rgba(63,209,124,.25),0 0 14px 4px currentColor}
@@ -100,6 +108,7 @@ input{width:100%;font:inherit;padding:9px 11px;border-radius:9px;border:1px soli
       <span><i class="dot" style="background:var(--org)"></i>Heard in the last 2 hours</span>
       <span><i class="dot" style="background:var(--blue)"></i>Heard today</span>
       <span><i class="dot" style="background:#6b7d72"></i>Quiet for a day or more</span>
+      <span><i class="dot" style="background:var(--org);width:18px;height:18px;display:inline-grid;place-items:center;font:800 11px 'Barlow Condensed';color:#0b1510;border:2px solid #fff">3</i>Several nodes in one spot (tap to see each)</span>
       <span><i class="dot hollow"></i>No location shared (shown near the gateway)</span>
       <span><i class="ln dir"></i>Heard directly by our gateway</span>
       <span><i class="ln"></i>Nodes that hear each other</span>
@@ -135,13 +144,22 @@ const nm=id=>{const n=nodes.find(x=>x.id===id);return n?(n.short||n.long||id):id
 function draw(){
   linkLayer.clearLayers();nodeLayer.clearLayers();markers={};
   for(const l of links){const a=pos(l.a),b=pos(l.b);if(a&&b)L.polyline([a,b],l.direct?{color:'#3fd17c',weight:2,opacity:.7,interactive:false}:{color:'#ff6a2b',weight:1.6,opacity:.55,dashArray:'5 6',interactive:false}).addTo(linkLayer)}
-  for(const n of nodes){if(n.lat==null)continue;
-    const isGw=gw&&n.id===gw.id;
-    const icon=L.divIcon({className:'',html:`<div class="nd${n.approx?' approx':''}${isGw?' gw':''}" style="color:${color(n)}"><div class="core"></div></div>`,iconSize:[14,14],iconAnchor:[7,7]});
-    const nb=links.filter(l=>l.a===n.id||l.b===n.id).map(l=>nm(l.a===n.id?l.b:l.a));
-    const m=L.marker([n.lat,n.lon],{icon,title:n.long||n.id,keyboard:true}).addTo(nodeLayer);
-    m.bindPopup(`${isGw?'<small style="color:#3fd17c;font-weight:700">OUR GATEWAY</small><br>':''}<b>${esc(n.long||n.id)}</b> <span class="muted">${esc(n.short||'')}</span><br><small>${esc(n.id)}</small><br>${n.hw?esc(n.hw)+'<br>':''}${n.role?'Role: '+esc(n.role)+'<br>':''}Last heard ${esc(ago(n.heard))}${n.battery!=null?'<br>Battery '+esc(n.battery)+'%':''}${n.hops!=null?'<br>'+esc(n.hops)+' hop'+(n.hops==1?'':'s')+' from the gateway':''}${nb.length?'<br>Hears: '+nb.map(esc).join(', '):''}${n.approx?'<br><small>'+(isGw?'Approximate spot (town center).':'No location shared, so it\'s shown near the gateway that hears it.')+'</small>':''}`);
-    markers[n.id]=m;
+  const info=n=>{const isGw=gw&&n.id===gw.id;const nb=links.filter(l=>l.a===n.id||l.b===n.id).map(l=>nm(l.a===n.id?l.b:l.a));return `${isGw?'<small style="color:#3fd17c;font-weight:700">OUR GATEWAY</small><br>':''}<b>${esc(n.long||n.id)}</b> <span class="muted">${esc(n.short||'')}</span><br><small>${esc(n.id)}</small><br>${n.hw?esc(n.hw)+'<br>':''}${n.role?'Role: '+esc(n.role)+'<br>':''}Last heard ${esc(ago(n.heard))}${n.battery!=null?'<br>Battery '+esc(n.battery)+'%':''}${n.hops!=null?'<br>'+esc(n.hops)+' hop'+(n.hops==1?'':'s')+' from the gateway':''}${nb.length?'<br>Hears: '+nb.map(esc).join(', '):''}${n.approx?'<br><small>'+(isGw?'Approximate spot (town center).':'No location shared, so it\'s shown near the gateway that hears it.')+'</small>':''}`};
+  const groups=new Map();
+  for(const n of nodes){if(n.lat==null)continue;const k=n.lat.toFixed(4)+','+n.lon.toFixed(4);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(n)}
+  for(const g of groups.values()){
+    g.sort((a,b)=>b.heard-a.heard);const n=g[0],isGw=gw&&g.some(x=>x.id===gw.id);
+    let m;
+    if(g.length===1){
+      const icon=L.divIcon({className:'',html:`<div class="nd${n.approx?' approx':''}${isGw?' gw':''}" style="color:${color(n)}"><div class="core"></div></div>`,iconSize:[14,14],iconAnchor:[7,7]});
+      m=L.marker([n.lat,n.lon],{icon,title:n.long||n.id,keyboard:true}).addTo(nodeLayer);
+      m.bindPopup(info(n));
+    }else{
+      const icon=L.divIcon({className:'',html:`<div class="grp${isGw?' gw':''}" style="--c:${color(n)}">${g.length}</div>`,iconSize:[30,30],iconAnchor:[15,15]});
+      m=L.marker([n.lat,n.lon],{icon,title:g.length+' nodes here',keyboard:true,zIndexOffset:500}).addTo(nodeLayer);
+      m.bindPopup(`<b>${g.length} nodes here</b><div class="glist">${g.map(x=>`<details><summary><i class="dot" style="background:${color(x)}"></i><span><b>${esc(x.long||x.id)}</b> <span class="muted">${esc(x.short||'')}</span><br><small>${esc(ago(x.heard))}${gw&&x.id===gw.id?' · gateway':''}</small></span></summary><div class="gi">${info(x)}</div></details>`).join('')}</div>`,{maxWidth:300,maxHeight:340});
+    }
+    for(const x of g)markers[x.id]=m;
   }
   const on=nodes.filter(n=>Date.now()-n.heard<2*36e5).length;
   $('#s_on').textContent=on;$('#s_links').textContent=links.length;$('#s_pk').textContent=pkCount.toLocaleString();
@@ -185,7 +203,7 @@ async function load(){
     nodes=n.map(x=>({id:String(x.id),long:x.long_name,short:x.short_name,hw:x.hw,role:x.role,lat:x.lat!=null?rnd(+x.lat):null,lon:x.lon!=null?rnd(+x.lon):null,battery:x.battery,hops:x.hops_away,heard:Date.parse(x.last_heard||x.updated_at)||0}));
     links=l.map(x=>({a:String(x.a),b:String(x.b)}));
     gw=nodes.find(x=>x.short===C.GATEWAY_SHORT)||null;
-    if(gw&&gw.lat==null&&C.GATEWAY_POS){gw.lat=C.GATEWAY_POS[0];gw.lon=C.GATEWAY_POS[1];gw.approx=true}
+    if(gw&&gw.lat==null&&C.GATEWAY_POS){gw.lat=rnd(C.GATEWAY_POS[0]);gw.lon=rnd(C.GATEWAY_POS[1]);gw.approx=true}
     if(gw){
       const g=[gw.lat,gw.lon];
       for(const x of nodes){if(x===gw||x.lat!=null)continue;
