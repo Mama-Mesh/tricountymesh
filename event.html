@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tri-County Mesh · Event Screen</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1510;--panel:#10221a;--line:#23382b;--ink:#eaf3ec;--soft:#a8bdb0;--org:#ff6a2b;--green:#3fd17c;--blue:#5aa8ff}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:18px Barlow,system-ui,sans-serif;overflow:hidden}
+.screen{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,30vw,560px);grid-template-rows:auto minmax(0,1fr);height:100dvh}
+header{grid-column:1/-1;display:flex;align-items:center;gap:20px;padding:12px 24px;border-bottom:1px solid var(--line);background:#081009}
+.logo{display:flex;align-items:center;gap:12px;font:800 clamp(26px,2.6vw,42px)/1 'Barlow Condensed',sans-serif}
+.event{font:700 clamp(18px,1.7vw,28px)/1.1 'Barlow Condensed',sans-serif;color:var(--org);letter-spacing:.03em;text-transform:uppercase}
+.clock{margin-left:auto;font:800 clamp(26px,2.6vw,42px)/1 'Barlow Condensed',sans-serif;color:var(--soft)}
+.live{display:inline-flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.1em;color:var(--org)}
+.live i{width:12px;height:12px;border-radius:50%;background:var(--org);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+iframe{width:100%;height:100%;border:0;display:block;background:#0d1511}
+aside{background:var(--panel);border-left:1px solid var(--line);display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.slides{position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;padding:clamp(20px,2.4vw,40px);display:flex;flex-direction:column;justify-content:center;gap:14px;padding-bottom:44px!important;opacity:0;transform:translateX(30px);transition:opacity .7s,transform .7s}
+.slide.on{opacity:1;transform:none}
+.tag{align-self:flex-start;background:var(--org);color:#fff;font:800 clamp(14px,1.1vw,18px) Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px}
+.tag.new{background:var(--green);color:#062b14;animation:glow 2s infinite}
+@keyframes glow{50%{box-shadow:0 0 18px 4px rgba(63,209,124,.6)}}
+h2{font:800 clamp(34px,3.4vw,60px)/1.02 'Barlow Condensed',sans-serif;margin:0}
+.slide p{margin:0;font-size:clamp(18px,1.45vw,26px);line-height:1.4;color:#d5e7db}
+.slide ul,.slide ol{margin:0;padding-left:1.2em;display:grid;gap:10px;font-size:clamp(18px,1.45vw,26px);line-height:1.3}
+.slide b{color:#fff}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vs div{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px;align-content:start}
+.vs div.mc{border-color:var(--green)}
+.vs h3{margin:0;font:800 clamp(24px,2.2vw,36px)/1 'Barlow Condensed',sans-serif}
+.vs div.mc h3{color:var(--green)}
+.vs p{font-size:clamp(15px,1.15vw,20px)!important}
+.qrs{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px clamp(16px,2vw,28px);border-top:1px solid var(--line);background:#0c1a13}
+.qr{display:grid;justify-items:center;gap:6px;text-align:center}
+.qr .box{background:#fff;border-radius:12px;padding:8px;width:min(100%,170px);aspect-ratio:1;display:grid;place-items:center}
+.qr .box svg{width:100%;height:100%}
+.qr b{font-size:clamp(15px,1.15vw,20px)}.qr small{color:var(--soft);font-size:clamp(13px,1vw,16px)}
+.dots{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:8px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--org)}
+.fs{position:fixed;left:16px;bottom:16px;z-index:9;font:700 16px Barlow,sans-serif;background:var(--org);color:#fff;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+@media(max-width:900px){.screen{grid-template-columns:1fr;grid-template-rows:auto 60dvh auto}html,body{overflow:auto}aside{border-left:0}.slides{min-height:460px}}
+@media(prefers-reduced-motion:reduce){.slide{transition:none}.live i,.tag.new{animation:none}}
+</style>
+</head>
+<body>
+<div class="screen">
+  <header>
+    <div class="logo"><svg width="44" height="39" viewBox="0 0 34 30" aria-hidden="true"><path d="M1 28C5 20 9 17 13 19C15 13 19 9 23 12C27 10 31 16 33 28Z" fill="#2c6145"/><path d="M1 28C6 23 10 22 14 24C18 20 24 19 33 28Z" fill="#1d4d34"/><path d="M12 9a7 7 0 0 1 10 0M9 6a11 11 0 0 1 16 0" fill="none" stroke="#ff6a2b" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="13" r="3" fill="#ff6a2b"/></svg>Tri-County Mesh</div>
+    <span class="live"><i></i>LIVE</span>
+    <span class="event" id="evt"></span>
+    <span class="clock" id="clock"></span>
+  </header>
+  <iframe src="live.html?tv=1" title="Live mesh map"></iframe>
+  <aside>
+    <div class="slides" id="slides">
+      <section class="slide">
+        <span class="tag">What is this?</span>
+        <h2>Texting with no cell towers.</h2>
+        <p>Small, cheap radios pass messages to each other, hop by hop, across the valleys. <b>No phone plan. No internet. No license.</b></p>
+        <p>Every dot on the map is a real radio. Watch the lines: that's a message hopping right now.</p>
+      </section>
+      <section class="slide">
+        <span class="tag new">New today</span>
+        <h2>Meet MeshCore.</h2>
+        <div class="vs">
+          <div><h3>Meshtastic</h3><p>Every radio helps repeat messages. Easy to start. Most people around here use it.</p></div>
+          <div class="mc"><h3>MeshCore</h3><p>Leans on fixed repeaters up high to carry messages long distances, with less radio chatter.</p></div>
+        </div>
+        <p>Same kind of hardware. They <b>don't talk to each other</b>: a radio runs one or the other, and you can switch anytime.</p>
+      </section>
+      <section class="slide" data-hamfest>
+        <img src="cvara-logo.png" alt="Chenango Valley Amateur Radio Association, W2RME, 146.685 minus 600, PL 110.9" style="width:100%;max-width:340px;border-radius:10px;background:#fff" onerror="this.remove()">
+        <h2>Bullthistle Hamfest</h2>
+        <ul>
+          <li><b>7 AM to noon</b> at St. Bartholomew's Parish Center</li>
+          <li><b>License exams</b> 9 AM to noon</li>
+          <li><b>Door prizes</b> every hour from 8 AM, <b>grand prize</b> drawing at noon</li>
+        </ul>
+        <p>Talk-in simplex <b>146.520</b> · Details at <b>cvara.net</b></p>
+      </section>
+      <section class="slide">
+        <span class="tag">Get on the mesh</span>
+        <h2>Three steps.</h2>
+        <ol>
+          <li><b>Get a 915 MHz radio.</b> About $30 to $95.</li>
+          <li><b>Set the region to US</b> and give it a name.</li>
+          <li><b>Say hi!</b> You'll pop up on this map.</li>
+        </ol>
+        <p>Not techy? We'll set it up for you. Ask at the table.</p>
+      </section>
+      <section class="slide">
+        <span class="tag">When storms hit</span>
+        <h2>Still connected when everything's down.</h2>
+        <p>Floods and outages knock out towers. The mesh keeps going on batteries and solar.</p>
+        <p>Send <b>OK + your town</b> on our Tri-County channel so neighbors know you're safe.</p>
+      </section>
+      <section class="slide">
+        <span class="tag">Find your people</span>
+        <h2>NodeBook</h2>
+        <p>The mesh directory: a free profile for your radio, friends, badges, and local chapters anywhere.</p>
+        <p><b>Scan the code below</b> and claim your callsign-style handle.</p>
+      </section>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="qrs">
+      <div class="qr"><div class="box" id="qr1"></div><b>tricountymesh.com</b><small>Live map, alerts, check-ins</small></div>
+      <div class="qr"><div class="box" id="qr2"></div><b>getnodebook.com</b><small>Make your mesh profile</small></div>
+    </div>
+  </aside>
+</div>
+<button class="fs" id="fs" type="button">⛶ Full screen</button>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const q=new URLSearchParams(location.search);
+$('#evt').textContent=q.get('title')||'Bullthistle Hamfest · Sat, April 10 · Norwich';
+const tick=()=>{const d=new Date();$('#clock').innerHTML=`<small style="font-size:.55em;font-weight:700;margin-right:12px">${d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})}</small>${d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`};tick();setInterval(tick,10000);
+/* slides */
+if(q.get('title'))document.querySelectorAll('[data-hamfest]').forEach(x=>x.remove());
+const sl=[...document.querySelectorAll('.slide')],secs=+(q.get('seconds')||14);let i=0;
+$('#dots').innerHTML=sl.map(()=>'<i></i>').join('');const dots=[...document.querySelectorAll('#dots i')];
+function show(n){sl.forEach((s,k)=>s.classList.toggle('on',k===n));dots.forEach((d,k)=>d.classList.toggle('on',k===n))}
+show(0);setInterval(()=>{i=(i+1)%sl.length;show(i)},secs*1000);
+/* QR codes */
+function qr(el,url){
+  if(window.qrcode){try{const c=qrcode(0,'M');c.addData(url);c.make();el.innerHTML=c.createSvgTag({cellSize:6,margin:1,scalable:true});return}catch(e){}}
+  el.innerHTML=`<span style="color:#0b1510;font-weight:800;text-align:center;padding:8px">${url.replace('https://','')}</span>`;
+}
+qr($('#qr1'),'https://tricountymesh.com');qr($('#qr2'),'https://getnodebook.com');
+/* full screen */
+const fs=$('#fs');
+fs.addEventListener('click',()=>{(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen||function(){}).call(document.documentElement)});
+document.addEventListener('fullscreenchange',()=>{fs.hidden=!!document.fullscreenElement});
+let hideT;document.addEventListener('mousemove',()=>{if(document.fullscreenElement)return;fs.style.opacity=1;clearTimeout(hideT);hideT=setTimeout(()=>fs.style.opacity=.15,4000)});
+})();
+</script>
+</body>
+</html>
