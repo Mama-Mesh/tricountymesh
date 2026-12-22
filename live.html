@@ -52,6 +52,15 @@ aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;
 .comet{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px #ff3b3b,0 0 22px 8px rgba(255,59,59,.6)}
 .flash .core,.flash.grp{animation:fl 1s ease-out}
 @keyframes fl{0%{transform:scale(2.2);filter:brightness(2)}100%{transform:scale(1)}}
+.tv header,.tv aside,.tv .leaflet-control-zoom{display:none!important}
+.tv .app{grid-template-columns:1fr!important;grid-template-rows:auto minmax(0,1fr)!important;height:100dvh!important}
+.tv #mapwrap{min-height:0!important}
+.tv .stats{position:absolute;left:16px;top:16px;z-index:600;grid-template-columns:repeat(4,auto);gap:10px}
+.tv .stats div{background:rgba(11,21,16,.9);padding:12px 18px;border-color:#2c5a40}
+.tv .stats b{font-size:clamp(34px,4.5vw,64px)}.tv .stats span{font-size:clamp(13px,1.2vw,18px)}
+.tv .toasts{bottom:40px;left:16px;max-width:min(520px,80%)}.tv .toast{font-size:clamp(15px,1.4vw,22px);padding:10px 16px}
+.tv .replaybar{font-size:18px}
+.tv .ticker{font-size:18px}
 @media(prefers-reduced-motion:reduce){.stats b.bump,.feed div.new,.flash .core,.flash.grp,.toast{animation:none}}
 h2{font:800 20px/1.1 'Barlow Condensed',sans-serif;margin:0 0 8px;letter-spacing:.02em}
 .feed,.nodes{display:grid;gap:6px}
@@ -71,6 +80,12 @@ input{width:100%;font:inherit;padding:9px 11px;border-radius:9px;border:1px soli
 .err{background:#3a1414;border:1px solid #7a2a2a;color:#ffc9c9;border-radius:10px;padding:10px 12px;font-size:14px}
 /* map marks */
 .nd{position:relative;width:14px;height:14px}
+.nlbl{position:absolute;left:18px;top:50%;transform:translateY(-50%);white-space:nowrap;font:700 12px/1 Barlow,sans-serif;color:#eaf3ec;background:rgba(11,21,16,.85);border:1px solid #2c5a40;border-radius:6px;padding:3px 6px;pointer-events:none;display:none}
+.showlabels .nlbl{display:block}
+.nodes .tg{font-size:11px;font-weight:700;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.nodes .tg.gps{color:var(--green);border-color:#2c5a40}
+.nodes button.off{opacity:.6;cursor:default}
+.hl .core,.hl.grp{outline:3px solid #fff;outline-offset:3px}
 .grp{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 15px/1 'Barlow Condensed',sans-serif;color:#0b1510;background:var(--c);border:2.5px solid #fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent),0 0 14px 4px var(--c);cursor:pointer}
 .grp.gw{border-color:#3fd17c}
 .glist{display:grid;gap:4px;margin-top:8px}
@@ -181,7 +196,7 @@ function draw(){
     g.sort((a,b)=>b.heard-a.heard);const n=g[0],isGw=gw&&g.some(x=>x.id===gw.id);
     let m;
     if(g.length===1){
-      const icon=L.divIcon({className:'',html:`<div class="nd${n.approx?' approx':''}${isGw?' gw':''}" style="color:${color(n)}"><div class="core"></div></div>`,iconSize:[14,14],iconAnchor:[7,7]});
+      const icon=L.divIcon({className:'',html:`<div class="nd${n.approx?' approx':''}${isGw?' gw':''}" style="color:${color(n)}"><div class="core"></div><span class="nlbl">${esc(n.short||n.long||'')}</span></div>`,iconSize:[14,14],iconAnchor:[7,7]});
       m=L.marker([n.lat,n.lon],{icon,title:n.long||n.id,keyboard:true}).addTo(nodeLayer);
       m.bindPopup(info(n));
     }else{
@@ -234,14 +249,21 @@ $('#replay').addEventListener('click',()=>{
 function renderNodes(){
   const q=$('#q').value.trim().toLowerCase();
   const list=nodes.filter(n=>!q||(n.long||'').toLowerCase().includes(q)||(n.short||'').toLowerCase().includes(q)||n.id.toLowerCase().includes(q)).sort((a,b)=>b.heard-a.heard).slice(0,60);
-  $('#nodes').innerHTML=list.map(n=>`<button data-id="${esc(n.id)}"><span><i class="dot" style="background:${color(n)};width:9px;height:9px;margin-right:6px"></i>${esc(n.long||n.id)}</span><small>${esc(ago(n.heard))}</small></button>`).join('')||'<div class="muted">No nodes yet.</div>';
+  $('#nodes').innerHTML=list.map(n=>{const on=!!markers[n.id];const tg=!on?'<span class="tg">not on map</span>':n.approx?'<span class="tg" title="No location shared, shown near the gateway">≈ near gateway</span>':'<span class="tg gps">📍 on map</span>';
+    return `<button data-id="${esc(n.id)}"${on?'':' class="off" title="Not heard this week and no location shared"'}><span><i class="dot" style="background:${color(n)};width:9px;height:9px;margin-right:6px"></i>${esc(n.long||n.id)}${tg}</span><small>${esc(ago(n.heard))}</small></button>`}).join('')||'<div class="muted">No nodes yet.</div>';
 }
 function renderFeed(){
   const list=packets.filter(p=>!(gw&&p.from===gw.id&&p.kind==='TELEMETRY_APP')).slice(0,15);
   $('#feed').innerHTML=list.length?list.map(p=>`<div${newIds.has(p.id)?' class="new"':''}><b>${esc(nm(p.from))}</b> ${esc(KIND[p.kind]||'sent a packet')}${p.hops!=null?` · ${esc(p.hops)} hop${p.hops==1?'':'s'}`:''}<br><small>${esc(ago(p.at))}</small></div>`).join(''):'<div class="muted">Quiet right now.</div>';
 }
 $('#q').addEventListener('input',renderNodes);
-$('#nodes').addEventListener('click',e=>{const b=e.target.closest('[data-id]');const m=b&&markers[b.dataset.id];if(m){map.setView(m.getLatLng(),Math.max(map.getZoom(),11));m.openPopup()}});
+$('#nodes').addEventListener('click',e=>{const b=e.target.closest('[data-id]');const m=b&&markers[b.dataset.id];if(!m)return;
+  map.flyTo(m.getLatLng(),Math.max(map.getZoom(),12),{duration:.8});
+  setTimeout(()=>{m.openPopup();const el=m.getElement&&m.getElement();const d=el&&el.querySelector('.nd,.grp');if(d){d.classList.add('hl');setTimeout(()=>d.classList.remove('hl'),3000)}},850);
+  if(innerWidth<820)document.getElementById('mapwrap').scrollIntoView({behavior:'smooth'})});
+/* name labels when zoomed in close */
+const lblZoom=()=>document.getElementById('map').classList.toggle('showlabels',map.getZoom()>=11);
+map.on('zoomend',lblZoom);lblZoom();
 
 function comet(path,ms){if(path.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const c=L.marker(path[0],{icon:L.divIcon({className:'',html:'<div class="comet"></div>',iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(hopLayer);
@@ -355,6 +377,11 @@ async function loadTemp(la,lo,nm){try{la=Math.round(la*100)/100;lo=Math.round(lo
 const tempNow=()=>loadTemp(...HOME_WX);
 loadWx();setInterval(loadWx,300000);tempNow();setInterval(tempNow,12e5);
 
+/* big-screen mode for events: live.html?tv=1 */
+const TV=new URLSearchParams(location.search).has('tv');
+if(TV){document.body.classList.add('tv');$('#mapwrap').appendChild($('.stats'));setTimeout(()=>map.invalidateSize(),300);
+  setInterval(()=>{if(!replaying&&(!lastAt||Date.now()-lastAt>3*60000))$('#replay').click()},4*60000);
+  setTimeout(()=>{if(!lastAt||Date.now()-lastAt>3*60000)$('#replay').click()},8000)}
 if(DEMO)demo();else{load();setInterval(load,Math.max(5,Math.min(10,+C.REFRESH_SECONDS||10))*1000)}
 })();
 </script>

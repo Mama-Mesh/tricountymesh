@@ -325,7 +325,7 @@ nav a.l.on{color:var(--org)}
 <section class="band" id="coverage" data-v="home meshtastic"><div class="wrap">
   <div class="chhead">
     <div><span class="livebadge"><i></i>Live</span><h2>Tri-County live map</h2><p class="lead">Real nodes on the air right now. Dashed lines show which nodes hear each other, and red rings and lines show the hops each message takes across the valley.</p></div>
-    <div class="stats"><div><b id="st_towns">0</b><span>towns covered</span></div><div><b id="st_nodes">0</b><span>local nodes</span></div><div><b id="st_need">0</b><span>towns waiting</span></div></div>
+    <div class="stats"><div><b id="st_nodes">0</b><span>nodes on the mesh</span></div><div><b id="st_towns">0</b><span>towns lit up</span></div><div><b id="st_far">0</b><span>miles of reach</span></div></div>
   </div>
   <div class="liveframe"><iframe src="live.html" title="Tri-County Mesh live map" loading="lazy"></iframe><a class="btn o" href="live.html">Open full screen</a></div>
   <div class="mapwrap" hidden>
@@ -764,7 +764,7 @@ const HAMLETS={
 const NOMATCH=new Set(['denver','index','west end','hyde park','fraser']);
 const hamletsOf=t=>(HAMLETS[t]||[]).filter(h=>!t.includes('('+h+')')&&h!==shortName(t));
 const townOpts=()=>COUNTIES.map(c=>`<optgroup label="${c.name} County">${c.towns.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`+hamletsOf(t).map(h=>`<option value="${esc(t)}">&nbsp;&nbsp;&nbsp;${esc(h)}</option>`).join('')).join('')}</optgroup>`).join('');
-let members=[],db=null,uid=null;
+let members=[],db=null,uid=null,farMiles=0;
 $('#f_town').innerHTML='<option value="">Choose your town or hamlet</option>'+townOpts();
 $('#c_town').innerHTML=$('#f_town').innerHTML;
 let checkins=[],bulletins=[],canPost=false;
@@ -788,7 +788,7 @@ function board(){
 function coverage(){
   const count={};for(const m of members){if(ALL.includes(m.town))count[m.town]=(count[m.town]||0)+1}
   mapCount=count;const covered=ALL.filter(t=>count[t]).length,total=Object.values(count).reduce((a,b)=>a+b,0);
-  $('#st_towns').textContent=covered;$('#st_nodes').textContent=total;$('#st_need').textContent=ALL.length-covered;
+  $('#st_towns').textContent=covered;$('#st_nodes').textContent=total;$('#st_far').textContent=farMiles?Math.round(farMiles):'—';
   $('#cov').innerHTML=COUNTIES.map(c=>{const n=c.towns.reduce((a,t)=>a+(count[t]||0),0);
     return `<div class="county"><h3>${c.name} County<span>${n} node${n===1?'':'s'}</span></h3>${c.towns.map(t=>{const k=count[t]||0;
       const nm=[...new Set(members.filter(m=>m.town===t).map(m=>m.handle).filter(Boolean))];const nl=nm.slice(0,8).map(n=>`<span class="nd">📡 ${esc(n)}</span>`).join('')+(nm.length>8?`<span class="nd more">+${nm.length-8} more</span>`:'');
@@ -1295,6 +1295,7 @@ async function nodeBookFeed(){
     if(r.ok){const cutoff=Date.now()-7*864e5;
       for(const x of await r.json()){if(x.lat==null||x.lon==null)continue;const t=nearestTown(+x.lat,+x.lon);const heard=Date.parse(x.last_heard||x.updated_at)||0;
         if(!t||heard<cutoff)continue;const id=normId(x.id);seen.add(id);
+        {const r=Math.PI/180,g=GEO['Sidney'],la=+x.lat,lo=+x.lon,dx=(lo-g[1])*r*Math.cos((la+g[0])/2*r),dy=(la-g[0])*r,mi=Math.sqrt(dx*dx+dy*dy)*3959;if(mi>farMiles)farMiles=mi}
         out.push({_id:id,handle:x.short_name||x.long_name||id,town:t,device:x.hw||'',cx:'rf',joined:heard})}}}catch(e){}
   try{const r=await fetch(NB_URL+'/rest/v1/nodebook_listings?select=owner,node_id,long_name,short_name,hw,cx,area,chapter,updated_at',H);
     if(r.ok){for(const x of await r.json()){const t=townFromArea(x.area);if(!t)continue;const id=normId(x.node_id);if(id&&seen.has(id))continue;
