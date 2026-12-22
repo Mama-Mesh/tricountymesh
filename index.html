@@ -22,7 +22,7 @@ a{color:var(--river)}
 .band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:12px max(3vw,16px)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 13px;padding:12px max(3vw,16px)}
 .logo{display:flex;align-items:center;gap:9px;font:800 24px/1 'Barlow Condensed',sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
 nav a.l{color:var(--ink);text-decoration:none;font-weight:600;padding:8px 2px;font-size:15px}
 nav a.l:hover{color:var(--river)}
@@ -271,13 +271,23 @@ nav a.l.on{color:var(--org)}
 .ticker .ti b{font-weight:800}.ticker .ti small{font-weight:600;opacity:.85;font-size:14px}
 @media(prefers-reduced-motion:reduce){.ticker.moving .track{animation:none}.ticker .vp{overflow-x:auto}}
 .al.nws .kd::before{content:'🌩 '}
+.evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px;align-items:start}
+.ev .cal{width:74px;border-radius:12px;overflow:hidden;text-align:center;border:1.5px solid var(--line);background:var(--card)}
+.ev .cal b{display:block;background:var(--org);color:#fff;font:800 14px/1 Barlow,sans-serif;padding:6px 0;letter-spacing:.08em}
+.ev .cal span{display:block;font:800 34px/1.15 'Barlow Condensed',sans-serif;padding:4px 0 2px}
+.ev .cal small{display:block;font-size:12px;color:var(--soft);padding-bottom:6px}
+.ev h3{margin:0 0 4px;font-size:26px;line-height:1.05}
+.ev p{margin:2px 0;color:var(--soft);font-size:15px}
+.ev ul{margin:6px 0 0;padding-left:18px;font-size:15px;display:grid;gap:3px}
+.ev .btns{margin-top:10px}.ev .btn{min-height:40px;font-size:15px;padding:0 14px}
 .liveframe{display:grid;gap:12px;justify-items:start;margin-bottom:22px}.liveframe iframe{width:100%;height:clamp(460px,70vh,720px);border:1.5px solid var(--line);border-radius:14px;background:#0b1510}
 </style>
 </head>
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#home"><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M1 28C5 20 9 17 13 19C15 13 19 9 23 12C27 10 31 16 33 28Z" fill="#2c6145"/><path d="M1 28C6 23 10 22 14 24C18 20 24 19 33 28Z" fill="#1d4d34"/><path d="M12 9a7 7 0 0 1 10 0M9 6a11 11 0 0 1 16 0" fill="none" stroke="#ff6a2b" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="13" r="3" fill="#ff6a2b"/></svg>Tri-County Mesh</a>
-  <a class="l" href="#home">Home</a><a class="l" href="live.html" style="color:var(--org)">Live map</a><a class="l" href="#start">Start</a><a class="l" href="#meshtastic">Meshtastic</a><a class="l" href="#meshcore">MeshCore</a><a class="l" href="#board">Board</a><a class="l" href="#chat">Chat</a><a class="l" href="#photos">Photos</a><a class="l" href="#community">Community</a><a class="l" href="#news">News</a><a class="l" href="#guides">Guides</a><a class="l" href="#services">Help</a>
+  <a class="l" href="#home">Home</a><a class="l" href="live.html" style="color:var(--org)">Live map</a><a class="l" href="#start">Start</a><a class="l" href="#meshtastic">Meshtastic</a><a class="l" href="#meshcore">MeshCore</a><a class="l" href="#board">Board</a><a class="l" href="#chat">Chat</a><a class="l" href="#photos">Photos</a><a class="l" href="#community">Community</a><a class="l" href="#news">News</a><a class="l" href="#events">Events</a><a class="l" href="#guides">Guides</a><a class="l" href="#services">Help</a>
 </div></nav>
 <div class="ticker" id="ticker" role="region" aria-label="Weather alerts" hidden><span class="lbl" id="tk_lbl">⚠️ Alerts</span><div class="vp"><div class="track" id="tk_track"></div></div><div class="temp" id="tk_temp" hidden><span id="tk_tv" title=""></span></div></div>
 
@@ -338,6 +348,12 @@ nav a.l.on{color:var(--org)}
 </div></section>
 
 
+
+<section class="band" id="events" data-v="home news"><div class="wrap">
+  <h2>Upcoming events</h2>
+  <p class="lead">Hamfests, meetups and mesh nights around the valley. Come say hi!</p>
+  <div class="evs" id="evlist"></div>
+</div></section>
 
 <section class="band tint" id="passport" data-v="home"><div class="wrap">
   <div class="chhead">
@@ -811,6 +827,22 @@ mapSvg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.targe
 const mapRO=new ResizeObserver(drawMap);mapRO.observe(mapSvg);
 coverage();passport();board();drawMap();
 
+/* ===== Events: add new ones here. Past events hide themselves the day after. ===== */
+const EVENTS=[
+  {title:'Bullthistle Hamfest',date:'2027-04-10',time:'7 AM to noon',place:"St. Bartholomew's Parish Center, 81 East Main St, Norwich",host:'Chenango Valley Amateur Radio Association (W2RME)',
+   bits:['Admission $7, tables $10, free tailgating','License exams 9 AM to noon','Door prizes hourly, grand prize at noon','Talk-in: W2RME 146.685 (−, PL 110.9) or 146.520 simplex'],
+   link:'https://cvara.net/our-events/bullthistle-hamfest/'}
+];
+function renderEvents(){
+  const today=new Date();today.setHours(0,0,0,0);
+  const list=EVENTS.filter(e=>new Date(e.date+'T23:59:59')>=today).sort((a,b)=>a.date.localeCompare(b.date));
+  $('#evlist').innerHTML=list.length?list.map(e=>{const d=new Date(e.date+'T12:00:00');const days=Math.round((d-today)/864e5);
+    return `<article class="ev"><div class="cal" aria-hidden="true"><b>${esc(d.toLocaleDateString([], {month:'short'}).toUpperCase())}</b><span>${d.getDate()}</span><small>${esc(d.toLocaleDateString([], {weekday:'short'}))}</small></div>
+    <div><h3>${esc(e.title)}</h3><p><b style="color:var(--ink)">${esc(d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric',year:'numeric'}))}</b>${e.time?' · '+esc(e.time):''}</p><p>📍 ${esc(e.place)}</p>${e.host?`<p>Hosted by ${esc(e.host)}</p>`:''}
+    ${e.bits&&e.bits.length?`<ul>${e.bits.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}
+    <div class="btns">${e.link?`<a class="btn o" href="${esc(e.link)}" target="_blank" rel="noopener">Event details</a>`:''}<span class="note" style="align-self:center">${days===0?'Today!':days===1?'Tomorrow!':days>1?'In '+days+' days':''}</span></div></div></article>`}).join(''):'<div class="cbox note">No events on the calendar right now. Check back soon!</div>';
+}
+renderEvents();
 const DISCORD='';
 if(DISCORD.startsWith('https://')){$('#dclink').href=DISCORD;$('#dcwrap').hidden=false}
 const ROOMS=[['all','Tri-County','Everyone'],['delaware','Delaware','County room'],['chenango','Chenango','County room'],['otsego','Otsego','County room'],['help','Help desk','Setup questions'],['storm','Storm watch','Outages & roads']];
