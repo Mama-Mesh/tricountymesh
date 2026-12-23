@@ -146,7 +146,7 @@ input{width:100%;font:inherit;padding:9px 11px;border-radius:9px;border:1px soli
       <div><b id="s_pk">0</b><span>hops last hour</span></div>
     </div>
     <div class="pulse"><div class="hd"><b>Mesh activity, last hour</b><span id="lastpk">Waiting for a packet…</span></div><div class="spark" id="spark" aria-hidden="true"></div><div class="hd"><span>60 min ago</span><span>now</span></div></div>
-    <div class="ctrls"><button type="button" id="replay">▶ Replay last hour</button><button type="button" id="sound" aria-pressed="true">🔔 Sound on</button></div>
+    <div class="ctrls"><button type="button" id="replay">▶ Replay last hour</button><button type="button" id="sound" aria-pressed="true">🔔 Ping on</button></div>
     <div><h2>Live activity</h2><div class="feed" id="feed"><div class="muted">Listening…</div></div></div>
     <div><h2>Nodes</h2><input id="q" placeholder="Search name or ID" aria-label="Search nodes"><div class="nodes" id="nodes" style="margin-top:8px"></div></div>
     <div><h2>Key</h2><div class="legend">
@@ -235,7 +235,7 @@ function ping(h){if(!soundOn||!actx)return;try{if(actx.state==='suspended')actx.
   o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.4)}catch(e){}}
 /* sound is on by default; browsers only allow it after the first tap or click on the page */
 try{soundOn=localStorage.getItem('tcm_sound')!=='0'}catch(e){soundOn=true}
-const sndBtn=()=>{const b=$('#sound');b.setAttribute('aria-pressed',soundOn);b.textContent=soundOn?'🔔 Sound on':'🔕 Sound off'};sndBtn();
+const sndBtn=()=>{const b=$('#sound');b.setAttribute('aria-pressed',soundOn);b.textContent=soundOn?'🔔 Ping on':'🔕 Ping off'};sndBtn();
 const unlock=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}};
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,unlock,{once:true,passive:true}));
 $('#sound').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('tcm_sound',soundOn?'1':'0')}catch(e){}sndBtn();if(soundOn){unlock();ping(0)}});
