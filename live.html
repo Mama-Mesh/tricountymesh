@@ -155,7 +155,6 @@ input{width:100%;font:inherit;padding:9px 11px;border-radius:9px;border:1px soli
       <span><i class="dot" style="background:var(--blue)"></i>Heard today</span>
       <span><i class="dot" style="background:#6b7d72"></i>Quiet for a day or more</span>
       <span><i class="dot" style="background:var(--org);width:18px;height:18px;display:inline-grid;place-items:center;font:800 11px 'Barlow Condensed';color:#0b1510;border:2px solid #fff">3</i>Several nodes in one spot (tap to see each)</span>
-      <span><i class="dot hollow"></i>No location shared (grouped at the gateway)</span>
       <span><i class="ln dir"></i>Heard directly by our gateway</span>
       <span><i class="ln"></i>Nodes that hear each other</span>
       <span><i class="ln hop"></i>Path a message hopped</span>
@@ -192,11 +191,8 @@ function draw(){
   for(const l of links){const a=pos(l.a),b=pos(l.b);if(a&&b)L.polyline([a,b],l.direct?{color:'#3fd17c',weight:2,opacity:.7,interactive:false}:{color:'#ff6a2b',weight:1.6,opacity:.55,dashArray:'5 6',interactive:false}).addTo(linkLayer)}
   const info=n=>{const isGw=gw&&n.id===gw.id;const nb=links.filter(l=>l.a===n.id||l.b===n.id).map(l=>nm(l.a===n.id?l.b:l.a));return `${isGw?'<small style="color:#3fd17c;font-weight:700">OUR GATEWAY</small><br>':''}<b>${esc(n.long||n.id)}</b> <span class="muted">${esc(n.short||'')}</span><br><small>${esc(n.id)}</small><br>${n.hw?esc(n.hw)+'<br>':''}${n.role?'Role: '+esc(n.role)+'<br>':''}Last heard ${esc(ago(n.heard))}${n.battery!=null?'<br>Battery '+esc(n.battery)+'%':''}${n.hops!=null?'<br>'+esc(n.hops)+' hop'+(n.hops==1?'':'s')+' from the gateway':''}${nb.length?'<br>Hears: '+nb.map(esc).join(', '):''}${n.approx?'<br><small>'+(isGw?'Approximate spot (town center).':'No location shared, so it\'s shown at the gateway that hears it.')+'</small>':''}`};
   const groups=new Map();
-  /* group nodes within ~100 ft of each other; every no-location node goes in one bubble */
-  const near=(a,b)=>{const dy=(a.lat-b.lat)*364000,dx=(a.lon-b.lon)*364000*Math.cos(a.lat*Math.PI/180);return dx*dx+dy*dy<=100*100};
-  let gi=0;for(const n of nodes){if(n.lat==null)continue;let k=null;
-    if(n.approx)k='nogps';else for(const [key,g] of groups){if(key!=='nogps'&&near(g[0],n)){k=key;break}}
-    if(k==null)k='g'+(gi++);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(n)}
+  /* every node at its real spot; only radios reporting the exact same coordinates share a marker */
+  for(const n of nodes){if(n.lat==null||(n.approx&&!(gw&&n.id===gw.id)))continue;const k=n.lat+','+n.lon;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(n)}
   for(const g of groups.values()){
     g.sort((a,b)=>b.heard-a.heard);const n=g[0],isGw=gw&&g.some(x=>x.id===gw.id);
     let m;
@@ -260,8 +256,8 @@ $('#replay').addEventListener('click',()=>{
 function renderNodes(){
   const q=$('#q').value.trim().toLowerCase();
   const list=nodes.filter(n=>!q||(n.long||'').toLowerCase().includes(q)||(n.short||'').toLowerCase().includes(q)||n.id.toLowerCase().includes(q)).sort((a,b)=>b.heard-a.heard).slice(0,60);
-  $('#nodes').innerHTML=list.map(n=>{const on=!!markers[n.id];const tg=!on?'<span class="tg">not on map</span>':n.approx?'<span class="tg" title="No location shared, shown at the gateway">no location</span>':'<span class="tg gps">📍 on map</span>';
-    return `<button data-id="${esc(n.id)}"${on?'':' class="off" title="Not heard this week and no location shared"'}><span><i class="dot" style="background:${color(n)};width:9px;height:9px;margin-right:6px"></i>${esc(n.long||n.id)}${tg}</span><small>${esc(ago(n.heard))}</small></button>`}).join('')||'<div class="muted">No nodes yet.</div>';
+  $('#nodes').innerHTML=list.map(n=>{const on=!!markers[n.id];const tg=on&&!n.approx?'<span class="tg gps">📍 on map</span>':on?'<span class="tg">approx. spot</span>':'<span class="tg" title="This radio doesn\'t share its location">no location shared</span>';
+    return `<button data-id="${esc(n.id)}"${on?'':' class="off"'}><span><i class="dot" style="background:${color(n)};width:9px;height:9px;margin-right:6px"></i>${esc(n.long||n.id)}${tg}</span><small>${esc(ago(n.heard))}</small></button>`}).join('')||'<div class="muted">No nodes yet.</div>';
 }
 function renderFeed(){
   const list=packets.filter(p=>!(gw&&p.from===gw.id&&p.kind==='TELEMETRY_APP')).slice(0,15);
@@ -315,7 +311,7 @@ async function load(){
       const g=[gw.lat,gw.lon];
       for(const x of nodes){if(x===gw||x.lat!=null)continue;
         if(Date.now()-x.heard>7*864e5)continue;            // only place recent ones
-        x.lat=g[0];x.lon=g[1];x.approx=true}
+        x.approx=true}
       const key=(a,b)=>[a,b].sort().join('|'),have=new Set(links.map(k=>key(k.a,k.b)));
       const addDirect=id=>{if(id===gw.id)return;const k=key(id,gw.id);if(have.has(k))return;have.add(k);links.push({a:gw.id,b:id,direct:true})};
       nodes.filter(x=>x.hops===0&&Date.now()-x.heard<864e5).forEach(x=>addDirect(x.id));
